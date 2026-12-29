@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sumi" />
+  <meta name="theme-color" content="#05050a" />
+  <title>Sumi Companion</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-state="greeting">
+  <!-- Ambient dynamic background glow matching MITO's emotional state -->
+  <div class="ambient-layer" aria-hidden="true">
+    <div class="aurora aurora-primary"></div>
+    <div class="aurora aurora-secondary"></div>
+    <div class="stars" id="sleepStars"></div>
+  </div>
+
+  <!-- Main full-screen companion stage -->
+  <main class="stage" id="stage">
+    <!-- Top floating status bar -->
+    <header class="top-bar">
+      <div class="status-pill" id="statusPill" role="button" tabindex="0" aria-label="Connection status">
+        <span class="status-dot" id="connDot"></span>
+        <span class="status-label" id="stateLabel">Waking up…</span>
+      </div>
+
+      <div class="top-actions">
+        <span class="awake-badge" id="awakeBadge" title="Screen stays awake until you say sleep">
+          <span class="awake-icon">☀</span>
+          <span id="awakeText">Awake</span>
+        </span>
+        <button class="icon-chip" id="powerBtn" aria-label="Sleep or wake MITO" title="Sleep / Wake">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live speech/caption bubble -->
+    <section class="caption-zone">
+      <div class="caption-bubble" id="captionBubble">
+        <p id="captionText">Hey! Tap anywhere to bring me to life.</p>
+      </div>
+      <div class="interim-transcript" id="interimText" aria-live="polite"></div>
+    </section>
+
+    <!-- Full-body animated character stage with dual-video seamless crossfade -->
+    <section class="character-wrap" id="characterWrap" aria-label="MITO character">
+      <div class="character-aura" id="characterAura"></div>
+      <div class="character-ring" id="characterRing"></div>
+      <div class="character-stage enter" id="characterStage">
+        <img id="sumiSprite" class="sumi-sprite" src="/media/wave.png" alt="Sumi" draggable="false" />
+      </div>
+      <!-- Sleeping overlay shown only when user asks Sumi to sleep -->
+      <button class="sleep-overlay" id="sleepOverlay" aria-label="Tap to wake Sumi">
+        <div class="sleep-moon">☾</div>
+        <div class="sleep-title">Sumi is sleeping</div>
+        <div class="sleep-sub">Tap anywhere or say “Hey Sumi” to wake me</div>
+      </button>
+    </section>
+
+    <!-- Live waveform while listening or speaking -->
+    <div class="waveform" id="waveform" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+    </div>
+
+    <!-- Bottom floating service dock -->
+    <footer class="bottom-dock">
+      <button class="dock-btn" id="servicesBtn" aria-label="Quick Services & Reminders">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="2"/>
+          <rect x="14" y="3" width="7" height="7" rx="2"/>
+          <rect x="3" y="14" width="7" height="7" rx="2"/>
+          <rect x="14" y="14" width="7" height="7" rx="2"/>
+        </svg>
+        <span>Services</span>
+      </button>
+
+      <button class="mic-btn" id="micBtn" aria-label="Toggle hands-free voice">
+        <span class="mic-pulse"></span>
+        <svg id="micIcon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" x2="12" y1="19" y2="22"/>
+        </svg>
+      </button>
+
+      <button class="dock-btn" id="chatBtn" aria-label="Open chat">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>Chat</span>
+      </button>
+    </footer>
+  </main>
+
+  <!-- First-launch greeting unlock overlay -->
+  <div class="launch-curtain" id="launchCurtain">
+    <div class="launch-card">
+      <img class="launch-logo" src="/icons/apple-touch-icon.png" alt="Sumi" />
+      <h1 class="launch-title">Sumi</h1>
+      <p class="launch-sub" id="launchGreetingPreview">Hi! I'm Sumi. I'm ready to greet you and stay right here on your screen until you ask me to sleep.</p>
+      <button class="launch-btn" id="startBtn">Wake Sumi &amp; Greet Me</button>
+      <p class="launch-hint">Tip: In Safari, tap Share → Add to Home Screen for the full-screen iPhone app.</p>
+    </div>
+  </div>
+
+  <!-- Chat Bottom Sheet -->
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+  <section class="bottom-sheet" id="chatSheet" aria-label="Chat with MITO">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2>Talk to Sumi</h2>
+      <button class="close-btn" data-close="chatSheet" aria-label="Close chat">✕</button>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <form class="chat-form" id="chatForm">
+      <input type="text" id="chatInput" placeholder="Ask Sumi anything, or say 'sleep'…" autocomplete="off" />
+      <button type="submit" class="send-btn" aria-label="Send message">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"/>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </form>
+  </section>
+
+  <!-- Quick Services, Reminders & Settings Sheet -->
+  <section class="bottom-sheet" id="servicesSheet" aria-label="Services and settings">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2>Services &amp; Controls</h2>
+      <button class="close-btn" data-close="servicesSheet" aria-label="Close services">✕</button>
+    </div>
+
+    <div class="sheet-scroll">
+      <div class="service-group">
+        <h3>Quick Actions</h3>
+        <div class="chip-grid">
+          <button class="action-chip" data-prompt="What time is it?">🕒 Time</button>
+          <button class="action-chip" data-prompt="What is today's date?">📅 Date</button>
+          <button class="action-chip" data-prompt="Show my reminders">📝 Reminders</button>
+          <button class="action-chip" data-prompt="Check Mac battery">🔋 Mac Battery</button>
+          <button class="action-chip" data-prompt="Open YouTube">▶️ YouTube (Mac)</button>
+          <button class="action-chip" data-prompt="Tell me something sweet and funny">✨ Cheer Me Up</button>
+          <button class="action-chip chip-danger" data-action="sleep">🌙 Go to Sleep</button>
+          <button class="action-chip chip-accent" data-action="greet">👋 Greet Again</button>
+        </div>
+      </div>
+
+      <div class="service-group">
+        <h3>Reminders</h3>
+        <form class="reminder-form" id="reminderForm">
+          <input type="text" id="reminderInput" placeholder="Add a reminder…" />
+          <button type="submit">Add</button>
+        </form>
+        <ul class="reminder-list" id="reminderList"></ul>
+      </div>
+
+      <div class="service-group">
+        <h3>Companion Settings</h3>
+        <div class="setting-row">
+          <label for="nicknameInput">Call me</label>
+          <div class="inline-edit">
+            <input type="text" id="nicknameInput" placeholder="HONEY" />
+            <button id="saveNicknameBtn" type="button">Save</button>
+          </div>
+        </div>
+        <div class="setting-row toggle-row">
+          <span>Hands-free continuous listening</span>
+          <input type="checkbox" id="handsFreeToggle" checked />
+        </div>
+        <div class="setting-row toggle-row">
+          <span>Spoken voice replies</span>
+          <input type="checkbox" id="voiceReplyToggle" checked />
+        </div>
+        <div class="setting-row">
+          <span id="micSecurityNote" class="hint-text">Microphone status checking…</span>
+          <a id="httpsLink" class="https-btn hidden" href="#">Open HTTPS for Mic</a>
+        </div>
+        <div class="setting-row">
+          <span class="hint-text">Trust local cert once on iPhone for seamless HTTPS mic:</span>
+          <a class="link-btn" href="/mito-lan.crt">Download MITO-Local-CA.crt</a>
+        </div>
+        <div class="setting-row">
+          <button class="subtle-danger-btn" id="clearHistoryBtn" type="button">Clear Chat Memory</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hidden audio element for backend TTS playback -->
+  <audio id="ttsAudio" playsinline preload="none"></audio>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,7 +1,10 @@
-from FRONTEND.GUI import (
-    SiriStyleOverlay
-)
-from FRONTEND.GUI import update_state
+try:
+    from FRONTEND.GUI import SiriStyleOverlay, update_state
+except Exception as _gui_err:
+    print(f"[MITO] Optional PyQt5 GUI unavailable ({_gui_err}); running in server/headless mode.")
+    SiriStyleOverlay = None
+    def update_state(state):
+        pass
 from BACKEND.CoreEngine import core_engine
 from BACKEND.Model import FirstLayerDMM
 from BACKEND.RealtimeSearchEngine import RealtimeSearchEngine
@@ -18,7 +21,10 @@ import subprocess
 import threading
 import json
 import os
-from PyQt5.QtWidgets import QApplication
+try:
+    from PyQt5.QtWidgets import QApplication
+except Exception:
+    QApplication = None
 from threading import Thread
 import sys
 from AURA.aura_controller import AURAController
@@ -304,12 +310,17 @@ if __name__ == "__main__":
         print(f"[MITO BridgeServer Warning] {e}")
     core_engine.startup()
 
-    is_headless = "--headless" in sys.argv or os.environ.get("MITO_HEADLESS") == "1"
-    if is_headless:
-        print("[MITO Engine] Running as backend server for native macOS application...")
-        engine = GeminiLiveEngine()
-        import asyncio
-        asyncio.run(engine.run())
+    is_headless = "--headless" in sys.argv or "--server" in sys.argv or os.environ.get("MITO_HEADLESS") == "1"
+    if is_headless or SiriStyleOverlay is None or QApplication is None:
+        print("[MITO Engine] Running as unified server for iPhone & macOS companions...")
+        if os.environ.get("MITO_NO_LOCAL_LIVE") == "1":
+            print("[MITO Engine] Local Mac Gemini Live audio disabled (MITO_NO_LOCAL_LIVE=1). Serving iPhone/API.")
+            while True:
+                sleep(1)
+        else:
+            engine = GeminiLiveEngine()
+            import asyncio
+            asyncio.run(engine.run())
     else:
         start_gemini_live()
         SecondThread()

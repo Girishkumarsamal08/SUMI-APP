@@ -21,7 +21,11 @@ cp "$BUILD_BIN" "$APP_DIR/Contents/MacOS/MITO"
 chmod +x "$APP_DIR/Contents/MacOS/MITO"
 
 echo "=== Copying Character Resource Videos & Generating AppIcon ==="
-cp ../Resources/*.mp4 "$APP_DIR/Contents/Resources/"
+if [ -d "../Resources/mobile" ]; then
+    cp ../Resources/mobile/*.mp4 "$APP_DIR/Contents/Resources/"
+else
+    cp ../Resources/*.mp4 "$APP_DIR/Contents/Resources/"
+fi
 
 if [ -f "../Resources/logo.png" ] || [ -f "../Resources/APP_LOGO.png" ]; then
     echo "Generating AppIcon.icns from logo.png..."

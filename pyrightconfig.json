@@ -1,5 +1,17 @@
 {
+  "pythonVersion": "3.10",
+  "typeCheckingMode": "basic",
+  "reportMissingTypeStubs": false,
+  "include": [
+    "Main.py",
+    "BACKEND",
+    "FRONTEND",
+    "AURA",
+    "Skills",
+    "WAKEWORD"
+  ],
   "extraPaths": [
+    ".",
     "/Library/Frameworks/Python.framework/Versions/3.10/lib/python3.10/site-packages",
     "BACKEND",
     "FRONTEND"

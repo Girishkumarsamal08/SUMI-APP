@@ -104,6 +104,15 @@ celerybeat.pid
 # SageMath parsed files
 *.sage.py
 
+# Private keys, local certs, biometrics & generated caches
+Resources/.env
+Data/certs/
+Data/owner_face.npz
+Data/tts_cache/
+*.key
+*.crt
+*.pem
+
 # Environments
 .env
 .venv

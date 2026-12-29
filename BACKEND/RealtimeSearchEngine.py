@@ -1,5 +1,6 @@
-from googlesearch import search
-from groq import Groq
+from typing import Any
+from googlesearch import search  # type: ignore
+from groq import Groq  # type: ignore
 from json import load, dump
 import datetime
 from dotenv import dotenv_values
@@ -10,17 +11,22 @@ Username = env_vars.get("Username")
 Assistantname = env_vars.get("Assistantname")
 GroqAPIKey = env_vars.get("GroqAPIKey")
 
-client = Groq(api_key = GroqAPIKey)
+client = Groq(api_key=GroqAPIKey) if GroqAPIKey else None
 
 System = f"""Hello, I am {Username}, You are a very accurate and advanced AI chatbot named {Assistantname} which has real-time up-to-date information from the internet.
 *** Provide Answers In a Professional Way, make sure to add full stops, commas, question marks, and use proper grammar.***
 *** Just answer the question from the provided data in a professional way. ***"""
 
+import os
+
+CHAT_LOG_FILE = os.path.join("Data", "ChatLog.json")
+os.makedirs("Data", exist_ok=True)
 try:
-   with open (r"Data\ChatLog.json","r") as f:
+   with open(CHAT_LOG_FILE, "r", encoding="utf-8") as f:
       messages = load(f)
-except:       
-   with open (r"Data\ChatLog.json", "w") as f:
+except Exception:
+   messages = []
+   with open(CHAT_LOG_FILE, "w", encoding="utf-8") as f:
        dump([], f)
 def  GoogleSearch(query):
    results = list(search(query,advanced=True,num_results=5))
@@ -35,7 +41,7 @@ def AnswerModifier(Answer):
    non_empty_lines = [line for line in lines if line.strip()]
    modified_answer = '\n'.join(non_empty_lines)
    return modified_answer
-SystemChatBot = [
+SystemChatBot: list[Any] = [
    {"role": "system", "content":System},
    {"role": "user", "content":"Hi"},
    {"role": "assistant", "content":"Hello Master, How can i assist you?"}
@@ -63,8 +69,11 @@ def RealtimeSearchEngine(prompt):
    global SystemChatBot , messages
 
    
-   with open(r"Data\ChatLog.json","r") as f:
-            messages = load(f)
+   try:
+      with open(CHAT_LOG_FILE, "r", encoding="utf-8") as f:
+         messages = load(f)
+   except Exception:
+      messages = []
 
    messages.append({"role": "user", "content": f"{prompt}"})
 
@@ -72,13 +81,17 @@ def RealtimeSearchEngine(prompt):
    SystemChatBot.append({"role":"system","content": GoogleSearch(prompt)})
 
 
+   if client is None:
+       return "Sorry, Groq API key is missing."
+
    candidate_models = ["groq/compound", "groq/compound-mini", "qwen/qwen3.6-27b"]
-   completion = None
+   completion: Any = None
    for model in candidate_models:
        try:
+           chat_messages: list[Any] = SystemChatBot + [{"role": "system","content": Information()}] + messages
            completion = client.chat.completions.create(
                model = model,
-               messages = SystemChatBot + [{"role": "system","content": Information()}] + messages,
+               messages = chat_messages,
                temperature = 0.7,
                max_tokens=2048,
                top_p=1,
@@ -102,7 +115,7 @@ def RealtimeSearchEngine(prompt):
    Answer = Answer.strip().replace("</s>", "")
    messages.append({"role": "assistant", "content": Answer})
 
-   with open(r"Data\ChatLog.json","w") as f:
+   with open(CHAT_LOG_FILE, "w", encoding="utf-8") as f:
        dump(messages, f, indent=4)
    SystemChatBot.pop()
    return AnswerModifier(Answer=Answer)

@@ -3,8 +3,13 @@ import random
 import asyncio
 import subprocess
 import re
+from typing import Any
 import requests
-import edge_tts
+edge_tts: Any
+try:
+    import edge_tts  # type: ignore
+except ImportError:
+    edge_tts = None
 from dotenv import dotenv_values, load_dotenv
 
 load_dotenv()
@@ -82,6 +87,8 @@ def play_audio_file(file_path: str) -> bool:
 
 # ---------- 1. Free HD Neural Expressive Voice Engine (ChatGPT Realtime Quality) ----------
 async def generate_neural_expressive_audio(text: str) -> str:
+    if edge_tts is None:
+        raise RuntimeError("edge_tts is not installed")
     file_path = "Data/speech.mp3"
     os.makedirs("Data", exist_ok=True)
     if os.path.exists(file_path):
@@ -142,7 +149,7 @@ def openai_tts(text: str, voice: str = "maple") -> bool:
 # ---------- 3. Unified gTTS Fallback Engine ----------
 def gtts_fallback_tts(text: str) -> bool:
     try:
-        from gtts import gTTS
+        from gtts import gTTS  # type: ignore
         file_path = "Data/speech.mp3"
         os.makedirs("Data", exist_ok=True)
         if os.path.exists(file_path):

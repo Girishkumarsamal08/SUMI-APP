@@ -1,10 +1,10 @@
 import os
 import io
-import speech_recognition as sr
+import speech_recognition as sr  # type: ignore
 import numpy as np
-import mtranslate as mt
+import mtranslate as mt  # type: ignore
 from dotenv import dotenv_values
-from groq import Groq
+from groq import Groq  # type: ignore
 
 env_vars = dotenv_values(".env")
 InputLanguage = env_vars.get("InputLanguage")
@@ -16,7 +16,7 @@ _local_whisper_model = None
 def get_local_whisper():
     global _local_whisper_model
     if _local_whisper_model is None:
-        import whisper
+        import whisper  # type: ignore
         print("[MITO STT] Loading local Whisper fallback model...")
         _local_whisper_model = whisper.load_model("base")
     return _local_whisper_model

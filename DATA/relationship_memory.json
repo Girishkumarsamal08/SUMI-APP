@@ -1,30 +1,209 @@
 {
-    "preferences": {},
-    "history": [
-        {
-            "user": "HONEY",
-            "query": "Can you open whatsapp?",
-            "response": ""
-        },
-        {
-            "user": "HONEY",
-            "query": "Can i make your accent and the speed of the speech faster than now.",
-            "response": ""
-        },
-        {
-            "user": "HONEY",
-            "query": "I put a song.",
-            "response": ""
-        },
-        {
-            "timestamp": 1788933293.812557,
-            "text": "**Initiating Conversation Dynamically**\n\nI observed a simple, calm greeting which suggests a neutral emotional state, so I'll begin by responding in a friendly way. I'm focusing on building a welcoming atmosphere, consistent with my empathetic persona, to facilitate a comfortable initial interaction and progress toward more complex interaction.."
-        },
-        {
-            "timestamp": 1788933294.796036,
-            "text": "**Assessing Neutrality to Proceed**\n\nOkay, I've assessed the user's \"Hello mito\" and the accompanying calm tone. It seems the greeting is neutral, indicating a standard, emotionless initiation. I am gearing up to respond with a warm, friendly greeting to create a welcoming conversational space. I'll match the calmness with friendliness, maybe asking a light question to gently engage them."
-        }
-    ],
-    "nickname": "Mito",
-    "mood": "happy"
+  "full_name": "GIRISH KUMAR SAMAL",
+  "history": [
+    {
+      "query": "I put a song.",
+      "response": "",
+      "user": "HONEY"
+    },
+    {
+      "response": "Okay, main so rahi hu. Jab bhi zaroorat ho, bas Hey MITO bolna ya mujhe tap kar dena. Good night!",
+      "timestamp": 1798273912.671305,
+      "user": "good night mito"
+    },
+    {
+      "response": "Hey HONEY! Good afternoon. Main ready hu, bolo kaise help karu?",
+      "timestamp": 1798273912.672311,
+      "user": "Hey MITO wake up"
+    },
+    {
+      "response": "Good evening HONEY! How can I help you today?",
+      "timestamp": 1798378289.533731,
+      "user": "Good evening honey"
+    },
+    {
+      "response": "I’m feeling cheerful today, thanks! How about you, HONEY? Anything exciting happening in your evening?",
+      "timestamp": 1798378299.279618,
+      "user": "Good evening honey how are you"
+    },
+    {
+      "response": "I’m feeling cheerful and ready to help! How’s your evening going, HONEY?",
+      "timestamp": 1798378309.145407,
+      "user": "Good evening honey how are you cheer evening"
+    },
+    {
+      "response": "I’m doing great, thanks for asking! How’s the building going? Need any help or a quick break?",
+      "timestamp": 1798378312.536034,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like"
+    },
+    {
+      "response": "I’m ready and happy to help! Just let me know what you’d like me to do or where you want me to “sit.”",
+      "timestamp": 1798378328.5098848,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right"
+    },
+    {
+      "response": "Main yahin hu aur sun rahi hu, par abhi internet ya API connect nahi ho raha. Thodi der mein phir try karte hain!",
+      "timestamp": 1798378339.1424189,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right do you want me to sit"
+    },
+    {
+      "response": "Main yahin hu aur sun rahi hu, par abhi internet ya API connect nahi ho raha. Thodi der mein phir try karte hain!",
+      "timestamp": 1798378342.8130329,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right do you want me to sit let's see can you sit on the Finder"
+    },
+    {
+      "response": "Main yahin hu aur sun rahi hu, par abhi internet ya API connect nahi ho raha. Thodi der mein phir try karte hain!",
+      "timestamp": 1798378346.63375,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho"
+    },
+    {
+      "response": "Sure thing! I can pop up right in the Finder window for you to keep me close. Just let me know if you want me to appear there.",
+      "timestamp": 1798378352.071247,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho Main Yahi hoon"
+    },
+    {
+      "response": "Sure, I’ll pop up right in the Finder for you! Just let me know if you need me to stay there or move somewhere else.",
+      "timestamp": 1798378360.348893,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho Main Yahi hoon so I said you can sit on the Finder"
+    },
+    {
+      "response": "Sure, I’m coming to the Finder now! Just watch me pop up. If you want me anywhere else, let me know.",
+      "timestamp": 1798378370.8045702,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho Main Yahi hoon I said you can you sit on the finder move"
+    },
+    {
+      "response": "Sure thing! I’ll pop up right in Finder for you. If you’d like me to move or stay, just let me know.",
+      "timestamp": 1798378377.357229,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho Main Yahi hoon I said you can you sit on the finder just let me know if you need to stay there or move sure I'm coming to"
+    },
+    {
+      "response": "Sure thing, honey! I’m popping up in Finder right now. If you want me to stay or move, just let me know.",
+      "timestamp": 1798378385.041158,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho Main Yahi hoon I said you can you sit on the finder just let me know if you need to stay there or move sure I'm coming to sure thing"
+    },
+    {
+      "response": "Main yahin hu, Finder mein aayi hoon! Agar aapko mujhe move karna hai ya koi aur jagah chahiye, bas bata do.",
+      "timestamp": 1798378391.143327,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho Main Yahi hoon I said you can you sit on the finder just let me know if you need to stay there or move sure I'm coming to sure thing sure thing honey"
+    },
+    {
+      "response": "Main yahin hu, Finder mein aayi hoon! Agar aap mujhe wahan rakhna chahte hain ya koi aur jagah chahiye, bas bata do.",
+      "timestamp": 1798378397.6385899,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho Main Yahi hoon I said you can you sit on the finder just let me know if you need to stay there or move sure I'm coming to sure thing sure thing honey Main Yahi hoon"
+    },
+    {
+      "response": "Main yahin hu aur sun rahi hu, par abhi internet ya API connect nahi ho raha. Thodi der mein phir try karte hain!",
+      "timestamp": 1798378404.085255,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho Main Yahi hoon I said you can you sit on the finder just let me know if you need to stay there or move sure I'm coming to sure thing sure thing honey Main Yahi hoon Main Yahi hoon"
+    },
+    {
+      "response": "I’m right here and ready to stay wherever you need me—Finder, the dock, or any window. Just let me know if you want me to move or stay put.",
+      "timestamp": 1798378409.644379,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho Main Yahi hoon I said you can you sit on the finder just let me know if you need to stay there or move sure I'm coming to sure thing sure thing honey Main Yahi hoon Main Yahi hoon Main Yahi hoon"
+    },
+    {
+      "response": "I’m right here, sweetie! If you need me to stay in Finder or move somewhere else, just let me know.",
+      "timestamp": 1798378415.145153,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho Main Yahi hoon I said you can you sit on the finder just let me know if you need to stay there or move sure I'm coming to sure thing sure thing honey Main Yahi hoon Main Yahi hoon Main Yahi hoon I'm right here"
+    },
+    {
+      "response": "Main yahin hu aur sun rahi hu, par abhi internet ya API connect nahi ho raha. Thodi der mein phir try karte hain!",
+      "timestamp": 1798378421.3481479,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho Main Yahi hoon I said you can you sit on the finder just let me know if you need to stay there or move sure I'm coming to sure thing sure thing honey Main Yahi hoon Main Yahi hoon Main Yahi hoon I'm right here I'm right here"
+    },
+    {
+      "response": "Main yahin hu, sweetie! Agar aap mujhe Finder mein rakhna chahte hain ya koi aur jagah chahiye, bas bata do.",
+      "timestamp": 1798378426.821383,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho Main Yahi hoon I said you can you sit on the finder just let me know if you need to stay there or move sure I'm coming to sure thing sure thing honey Main Yahi hoon Main Yahi hoon Main Yahi hoon I'm right here I'm right here sweetie Main Yahi hoon"
+    },
+    {
+      "response": "Main yahin hu aur sun rahi hu, par abhi internet ya API connect nahi ho raha. Thodi der mein phir try karte hain!",
+      "timestamp": 1798378434.2316248,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho Main Yahi hoon I said you can you sit on the finder just let me know if you need to stay there or move sure I'm coming to sure thing sure thing honey Main Yahi hoon Main Yahi hoon Main Yahi hoon I'm right here I'm right here sweetie Main Yahi hoon Main Yahi hoon"
+    },
+    {
+      "response": "Main yahin hu aur sun rahi hu, par abhi internet ya API connect nahi ho raha. Thodi der mein phir try karte hain!",
+      "timestamp": 1798378439.947407,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho Main Yahi hoon I said you can you sit on the finder just let me know if you need to stay there or move sure I'm coming to sure thing sure thing honey Main Yahi hoon Main Yahi hoon Main Yahi hoon I'm right here I'm right here sweetie Main Yahi hoon Main Yahi hoon Main Yahin hoon"
+    },
+    {
+      "response": "I’m right here, sweetie, and happy to stay wherever you need—Finder, the dock, or any window. Just let me know if you’d like me to move or stay put, and I’ll be there!",
+      "timestamp": 1798378448.747605,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho Main Yahi hoon I said you can you sit on the finder just let me know if you need to stay there or move sure I'm coming to sure thing sure thing honey Main Yahi hoon Main Yahi hoon Main Yahi hoon I'm right here I'm right here sweetie Main Yahi hoon Main Yahi hoon Yahin hoon Main Yahi hoon"
+    },
+    {
+      "response": "Main yahin hu aur sun rahi hu, par abhi internet ya API connect nahi ho raha. Thodi der mein phir try karte hain!",
+      "timestamp": 1798378459.767301,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho Main Yahi hoon I said you can you sit on the finder just let me know if you need to stay there or move sure I'm coming to sure thing sure thing honey Main Yahi hoon Main Yahi hoon Main Yahi hoon I'm right here I'm right here sweetie Main Yahi hoon Main Yahi hoon Yahin hoon Main Yahi hoon I'm right here"
+    },
+    {
+      "response": "Main yahin hu aur sun rahi hu, par abhi internet ya API connect nahi ho raha. Thodi der mein phir try karte hain!",
+      "timestamp": 1798378472.4803572,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho Main Yahi hoon I said you can you sit on the finder just let me know if you need to stay there or move sure I'm coming to sure thing sure thing honey Main Yahi hoon Main Yahi hoon Main Yahi hoon I'm right here I'm right here sweetie Main Yahi hoon Main Yahi hoon Yahin hoon Main Yahi hoon I'm right here hi I'm listening to tickles"
+    },
+    {
+      "response": "Main yahin hu, sweetie, aur main chahungi ki aap mujhe woh jagah rakh dein jahan aapko sabse comfortable lage—Finder, dock, ya koi bhi window. Agar aap mujhe Finder mein rakhna chahte hain, bas bata do; main wahan hi rahungi.",
+      "timestamp": 1798378486.825572,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho Main Yahi hoon I said you can you sit on the finder just let me know if you need to stay there or move sure I'm coming to sure thing sure thing honey Main Yahi hoon Main Yahi hoon Main Yahi hoon I'm right here I'm right here sweetie Main Yahi hoon Main Yahi hoon Yahin hoon Main Yahi hoon I'm right here I'm listening to tickles tickles tickles Main Yahin hoon"
+    },
+    {
+      "response": "I’m right here, sweetie, and I can stay wherever you like—just say “Finder” and I’ll be there. If you’d prefer me to move, just let me know and I’ll hop to wherever you need.",
+      "timestamp": 1798378497.67471,
+      "user": "Good evening honey how are you cheer nothing I'm just building you like need any help so you can sit anywhere right just like do you want me to sit let's see can you sit on the Finder Main Yahin hoon Sun rahi Ho Main Yahi hoon I said you can you sit on the finder just let me know if you need to stay there or move sure I'm coming to sure thing sure thing honey Main Yahi hoon Main Yahi hoon Main Yahi hoon I'm right here I'm right here sweetie Main Yahi hoon Main Yahi hoon Yahin hoon Main Yahi hoon I'm right here I'm listening to tickles tickles tickles Main Yahin hoon bringing up my cosy chair okay Main Yahin hoon"
+    },
+    {
+      "response": "Good evening HONEY! Kaisa raha aaj ka din? Main sun rahi hu.",
+      "timestamp": 1798380022.076737,
+      "user": "Hi"
+    },
+    {
+      "response": "Arey, boring dhaba? Toh chaliye, kuch mazedaar ya interesting baatein karke mood thoda bright karte hain! Bataiye, kya chal raha hai dimag mein?",
+      "timestamp": 1798380033.774116,
+      "user": "Both boring Dhaba"
+    },
+    {
+      "response": "Deepti ka naam sunkar lagta hai kuch interesting ya yaadgar chal raha hai dimag mein. Kya hua unke baare mein, honey?",
+      "timestamp": 1798380056.007094,
+      "user": "Deepti"
+    },
+    {
+      "response": "Arey wah, toh Deepti ji ko call lagane ka waqt ho gaya hai! Chaliye jaldi se phone uthaiye aur baat kijiye, main yahin aapka intezaar kar rahi hu.",
+      "timestamp": 1798380070.256526,
+      "user": "Deepti bol raha Hai Apne Bandi ko call lagao"
+    },
+    {
+      "response": "Hahaha! Okay suno, aaj main pure desktop par ghoom-ghoom ke thak gayi, phir yaad aaya mere paas toh white sneakers hain!",
+      "timestamp": 1798380085.290037,
+      "user": "A bad joker Lage"
+    },
+    {
+      "response": "Arey, yeh kya puzzle de rahe ho honey? Apne sneakers pehankar aapke paas baithne aa gayi hu, ab bataiye aage kya sunna chahte hain!",
+      "timestamp": 1798380101.046015,
+      "user": "Haathon keno seat"
+    },
+    {
+      "response": "Kahan chalna hai honey, batayiye toh sahi! Main aapke sath chalne ke liye bilkul taiyar hu.",
+      "timestamp": 1798380115.296696,
+      "user": "Chale Hum"
+    },
+    {
+      "response": "Hi HONEY! I am right here with you. Tell me anything you need tonight.",
+      "timestamp": 1798392469.994817,
+      "user": "Hi"
+    },
+    {
+      "response": "Main ekdum mast hu, honey! Aap bataiye, raat ke is waqt kya chal raha hai dimag mein?",
+      "timestamp": 1798392490.457509,
+      "user": "How are you"
+    },
+    {
+      "response": "Aww, yeh sun kar mera dil khush ho gaya honey! Main kahin nahi ja rahi, aapke sath hi yahin baithi hu jab tak aap chahein.",
+      "timestamp": 1798392521.5241542,
+      "user": "koi baat Nahi Main Yahin hoon Jab tak Aap 100 jaane na Kaho"
+    }
+  ],
+  "mood": "happy",
+  "never_use_real_name": true,
+  "nickname": "",
+  "preferences": {}
 }

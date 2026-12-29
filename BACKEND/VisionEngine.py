@@ -1,7 +1,8 @@
 import os
 import subprocess
 import base64
-from groq import Groq
+from typing import Any
+from groq import Groq  # type: ignore
 from dotenv import dotenv_values
 
 env_vars = dotenv_values('.env')
@@ -77,29 +78,30 @@ def analyze_screen(prompt="What is the user doing on screen?"):
 
         context_hint = f"Active window: {active_win}" if active_win else ""
 
+        vision_messages: list[Any] = [
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": (
+                            f"You are MITO, a warm, affectionate, cute AI companion. {context_hint}. "
+                            "Describe what Master is doing on screen in 1-2 short, natural Hinglish/English sentences. "
+                            "Address the user as Master (e.g., 'Master, aap toh... kar rahe ho! ... Oh acha thik h!'). Be cute and friendly!"
+                        )
+                    },
+                    {
+                        "type": "image_url",
+                        "image_url": {
+                            "url": f"data:image/png;base64,{encoded_image}"
+                        }
+                    }
+                ]
+            }
+        ]
         completion = client.chat.completions.create(
             model="llama-3.2-11b-vision-preview",
-            messages=[
-                {
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "text",
-                            "text": (
-                                f"You are MITO, a warm, affectionate, cute AI companion. {context_hint}. "
-                                "Describe what Master is doing on screen in 1-2 short, natural Hinglish/English sentences. "
-                                "Address the user as Master (e.g., 'Master, aap toh... kar rahe ho! ... Oh acha thik h!'). Be cute and friendly!"
-                            )
-                        },
-                        {
-                            "type": "image_url",
-                            "image_url": {
-                                "url": f"data:image/png;base64,{encoded_image}"
-                            }
-                        }
-                    ]
-                }
-            ],
+            messages=vision_messages,
             temperature=0.7,
             max_tokens=250
         )

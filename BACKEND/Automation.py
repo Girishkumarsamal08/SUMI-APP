@@ -1,20 +1,27 @@
 
 # Replace AppOpener with macOS open command
+from typing import Any
 from webbrowser import open as webopen
+search: Any
+playonyt: Any
 try:
-    from pywhatkit import search, playonyt
+    from pywhatkit import search, playonyt  # type: ignore
 except Exception as e:
     print(f"[MITO] pywhatkit unavailable: {e}")
     search = None
     playonyt = None
 from dotenv import dotenv_values
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 from rich import print
-from groq import Groq
+from groq import Groq  # type: ignore
 import webbrowser
 import subprocess 
 import requests
-import keyboard
+keyboard: Any
+try:
+    import keyboard  # type: ignore
+except ImportError:
+    keyboard = None
 import asyncio
 import os
 
@@ -27,16 +34,16 @@ classes = ["zCubwf","hgKElc","LTKOD sY7ric","Z0LcW","gsrt vk_bk FzvWSb YwPhnf","
 
 useragent = 'Mozilla/5.0 (Windows NT 10.0;Win64;x64)AppleWebKit/537.36(KHTML,like Gecko)Chrome/100.0.4896.75 Safari/537.36'
 
-client = Groq(api_key=GroqAPIKey)
+client = Groq(api_key=GroqAPIKey) if GroqAPIKey else None
 
 professional_responses = [
     "Your satisfaction is my top priority; feel free to reach out if there's anything else I can help you with.",
     "I'm at your service for any additional questions or support you any need-don't hesitate to ask.",
     ]
 
-messages = []
+messages: list[Any] = []
 
-SystemChatBot = [{"role": "system", "content": f"Hello, I am {os.environ['USER']}, You're a content writer. You have to write content like letter."}]
+SystemChatBot: list[Any] = [{"role": "system", "content": f"Hello, I am {os.environ.get('USER', 'User')}, You're a content writer. You have to write content like letter."}]
 
 
 def GoogleSearch(Topic):
@@ -53,10 +60,12 @@ def  Content(Topic):
         subprocess.Popen(["open", "-a", "Notes", File])
 
     def ContentWriterAI(prompt):
+        if client is None:
+            return "Groq API key is missing."
         messages.append({"role": "user", "content":f"{prompt}"})
 
         candidate_models = ["groq/compound", "groq/compound-mini", "qwen/qwen3.6-27b"]
-        completion = None
+        completion: Any = None
         for model in candidate_models:
             try:
                 completion = client.chat.completions.create(
@@ -86,14 +95,16 @@ def  Content(Topic):
         messages.append({"role": "assistant", "content": Answer})
         return Answer
     
-    Topic: str = Topic.replace("Content ","")
-    ContentByAI = ContentWriterAI(Topic)
+    topic_name = str(Topic).replace("Content ", "")
+    ContentByAI = ContentWriterAI(topic_name)
 
-    with open(rf"Data\{Topic.lower().replace(' ','')}.txt", "w", encoding="utf-8") as file:
+    os.makedirs("Data", exist_ok=True)
+    safe_topic = "".join(c for c in topic_name.lower().replace(' ', '') if c.isalnum() or c in ('-', '_')) or "note"
+    content_path = os.path.join("Data", f"{safe_topic}.txt")
+    with open(content_path, "w", encoding="utf-8") as file:
         file.write(ContentByAI)
-        file.close()
     
-    OpenNotes(rf"Data\{Topic.lower().replace(' ','')}.txt")
+    OpenNotes(content_path)
     return True
 
 
@@ -124,8 +135,8 @@ def OpenApp(app, sess=requests.session()):
             if html is None:
                 return []
             soup = BeautifulSoup(html, 'html.parser')
-            links = soup.find_all('a',{'jsname':'UWckNb'})
-            return [link.get('href') for link in links]
+            links = soup.find_all('a', {'jsname': 'UWckNb'})
+            return [link.get('href') for link in links if isinstance(link, Tag)]
         
         def search_google(query):
             url = f"https://www.google.com/search?q={query}"
@@ -141,8 +152,9 @@ def OpenApp(app, sess=requests.session()):
         html = search_google(app)
 
         if html:
-            link = extract_links(html)[0]
-            webopen(link)
+            links = extract_links(html)
+            if links and isinstance(links[0], str):
+                webopen(links[0])
         return True
 
 
@@ -162,6 +174,9 @@ def CloseApp(app):
             return False
         
 def System(command):
+    if keyboard is None:
+        print("[MITO] keyboard module unavailable for volume controls.")
+        return False
     def mute():
         keyboard.press_and_release("volume mute")
 

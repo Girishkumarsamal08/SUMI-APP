@@ -9,7 +9,7 @@ from time import sleep
 
 
 def open_images(prompt):
-    folder_path = "DATA"
+    folder_path = "Data"
     prompt = prompt.replace(" ", "_")
 
     Files = [f"{prompt}{i}.jpg" for i in range(1, 4)]
@@ -29,7 +29,7 @@ def open_images(prompt):
             print(f"Unable to open {image_path}")
 
 API_URL = "https://api-inference.huggingface.co/models/stabilityai/stable-diffusion-xl-base-1.0"
-headers = {"Authorization": f"Bearer {get_key('.env', 'HuggingFaceAPIKey')}"}
+headers = {"Authorization": f"Bearer {get_key('.env', 'HuggingFaceAPIKey') or ''}"}
 
 async def query(payload):
     response = await asyncio.to_thread(requests.post, API_URL, headers=headers, json=payload)
@@ -57,10 +57,10 @@ async def generate_images(prompt: str):
                 f.write(image_bytes)
 
 def GenerateImages(prompt: str):
-    loop = asyncio.get_event_loop()
-    if loop.is_running():
-        asyncio.ensure_future(generate_images(prompt))
-    else:
+    try:
+        loop = asyncio.get_running_loop()
+        loop.create_task(generate_images(prompt))
+    except RuntimeError:
         asyncio.run(generate_images(prompt))
     open_images(prompt)
 
@@ -86,6 +86,6 @@ while True:
           
             sleep(1)
 
-    except :
-        pass
+    except Exception:
+        sleep(1)
         

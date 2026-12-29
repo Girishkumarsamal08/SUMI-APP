@@ -76,13 +76,28 @@ public class MITORuntimeBridge: NSObject {
                 if type == "state_update" || type == "state" {
                     if let rawState = json["state"] as? String,
                        let stateEnum = MITOState(rawValue: rawState.lowercased()) {
-                        let msg = (json["data"] as? [String: Any])?["text"] as? String ?? json["text"] as? String
+                        let msg = (json["label"] as? String)
+                            ?? (json["data"] as? [String: Any])?["text"] as? String
+                            ?? json["text"] as? String
                         MITOStateStore.shared.updateState(stateEnum, message: msg)
+                        DispatchQueue.main.async {
+                            SumiMotionController.shared.noteBackendState(stateEnum)
+                        }
                     }
                 } else if type == "text_update" || type == "label" {
                     if let msg = json["text"] as? String {
                         DispatchQueue.main.async {
                             MITOStateStore.shared.statusMessage = msg
+                            MITOStateStore.shared.showBubble = true
+                        }
+                    }
+                } else if type == "chat_reply" {
+                    if let rawState = json["state"] as? String,
+                       let stateEnum = MITOState(rawValue: rawState.lowercased()) {
+                        let reply = json["reply"] as? String
+                        MITOStateStore.shared.updateState(stateEnum, message: reply)
+                        DispatchQueue.main.async {
+                            SumiMotionController.shared.noteBackendState(stateEnum)
                         }
                     }
                 }

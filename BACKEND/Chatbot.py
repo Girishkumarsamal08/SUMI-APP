@@ -1,6 +1,11 @@
+from typing import Any
 import subprocess
 import os
-import pygame
+pygame: Any
+try:
+    import pygame  # type: ignore
+except ImportError:
+    pygame = None
 
 async def TextToAudioFile(text) -> None:
     try:
@@ -28,18 +33,21 @@ async def TextToAudioFile(text) -> None:
         raise
 
 def TTS():
+    if pygame is None:
+        print("[MITO Chatbot] pygame unavailable for local WAV playback.")
+        return
     pygame.mixer.init()
     pygame.mixer.music.load("Data/speech.wav")
     pygame.mixer.music.play()
 
-from groq import Groq
+from groq import Groq  # type: ignore
 from dotenv import dotenv_values
 
 env_vars = dotenv_values('.env')
 GroqAPIKey = env_vars.get('GroqAPIKey')
 Assistantname = env_vars.get('Assistantname', 'MITO')
 
-client = Groq(api_key=GroqAPIKey)
+client = Groq(api_key=GroqAPIKey) if GroqAPIKey else None
 
 
 import re
@@ -117,20 +125,24 @@ CRITICAL RULES:
 Keep responses concise, warm, and natural.
 '''
 
+    if client is None:
+        return 'Master, Groq API key missing hai!'
+
     for model in candidate_models:
         try:
+            chat_messages: list[Any] = [
+                {
+                    'role': 'system',
+                    'content': system_prompt
+                },
+                {
+                    'role': 'user',
+                    'content': query
+                }
+            ]
             completion = client.chat.completions.create(
                 model=model,
-                messages=[
-                    {
-                        'role': 'system',
-                        'content': system_prompt
-                    },
-                    {
-                        'role': 'user',
-                        'content': query
-                    }
-                ],
+                messages=chat_messages,
                 temperature=0.7,
                 max_tokens=512
             )

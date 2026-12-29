@@ -1,0 +1,377 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		04A8E2A6839E26B9BD3B7999 /* MITOiOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 771311623B93C09222ED1AFA /* MITOiOSApp.swift */; };
+		5C80E4430C08A4B3F8482D12 /* MITOState.swift in Sources */ = {isa = PBXBuildFile; fileRef = D99BD70DCF7437F78570B633 /* MITOState.swift */; };
+		7A6CDFE13031DF3CD46C26C3 /* Listening.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = EA8C7201C3576F1CF32EC977 /* Listening.mp4 */; };
+		7B2B8E3D43213FC35ACE1481 /* Thinking.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 31F5476EFE1A39DCDEAD0743 /* Thinking.mp4 */; };
+		81151D25EE9CC78FF6D196F0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DC3D8DBB94CF2E85BEE2D32A /* Assets.xcassets */; };
+		86912D57B5EE980143C7807C /* CharacterStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F73AB4C99A0043BD237D53F3 /* CharacterStageView.swift */; };
+		C3511309A33B97407EF234B9 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EF7B619F9C70213CB706485 /* ContentView.swift */; };
+		D62C766C022839AFCC2DADCB /* Speaking.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 4660FA4B6910F5DF6852529F /* Speaking.mp4 */; };
+		D8CD715AE9B61468E74BFF1C /* MITOBridgeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AC71A63B3A4ABD716D97D9C /* MITOBridgeClient.swift */; };
+		DC34F275F711C610138E0627 /* VoiceSessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35B37561584A94647379CC60 /* VoiceSessionManager.swift */; };
+		DF020C031F9148D70E587F9F /* Sad.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 4F65D3003F7973F90B1AAFD8 /* Sad.mp4 */; };
+		EAA0AB88E56D412261F1CCD2 /* Happy.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = E317302F45717F8B030B75B5 /* Happy.mp4 */; };
+		F37ACAB6C2D448E738080583 /* Idle.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 69E3507F2562DD624CA2B54F /* Idle.mp4 */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		31F5476EFE1A39DCDEAD0743 /* Thinking.mp4 */ = {isa = PBXFileReference; path = Thinking.mp4; sourceTree = "<group>"; };
+		35B37561584A94647379CC60 /* VoiceSessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSessionManager.swift; sourceTree = "<group>"; };
+		3CCFAEA0DE21153D21E81424 /* MITO.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MITO.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4660FA4B6910F5DF6852529F /* Speaking.mp4 */ = {isa = PBXFileReference; path = Speaking.mp4; sourceTree = "<group>"; };
+		4AC71A63B3A4ABD716D97D9C /* MITOBridgeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MITOBridgeClient.swift; sourceTree = "<group>"; };
+		4F65D3003F7973F90B1AAFD8 /* Sad.mp4 */ = {isa = PBXFileReference; path = Sad.mp4; sourceTree = "<group>"; };
+		69E3507F2562DD624CA2B54F /* Idle.mp4 */ = {isa = PBXFileReference; path = Idle.mp4; sourceTree = "<group>"; };
+		771311623B93C09222ED1AFA /* MITOiOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MITOiOSApp.swift; sourceTree = "<group>"; };
+		9EF7B619F9C70213CB706485 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		D99BD70DCF7437F78570B633 /* MITOState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MITOState.swift; sourceTree = "<group>"; };
+		DC3D8DBB94CF2E85BEE2D32A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E317302F45717F8B030B75B5 /* Happy.mp4 */ = {isa = PBXFileReference; path = Happy.mp4; sourceTree = "<group>"; };
+		EA8C7201C3576F1CF32EC977 /* Listening.mp4 */ = {isa = PBXFileReference; path = Listening.mp4; sourceTree = "<group>"; };
+		F73AB4C99A0043BD237D53F3 /* CharacterStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterStageView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0755DEDA720F4722661AAE14 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				DC3D8DBB94CF2E85BEE2D32A /* Assets.xcassets */,
+				E317302F45717F8B030B75B5 /* Happy.mp4 */,
+				69E3507F2562DD624CA2B54F /* Idle.mp4 */,
+				EA8C7201C3576F1CF32EC977 /* Listening.mp4 */,
+				4F65D3003F7973F90B1AAFD8 /* Sad.mp4 */,
+				4660FA4B6910F5DF6852529F /* Speaking.mp4 */,
+				31F5476EFE1A39DCDEAD0743 /* Thinking.mp4 */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		4233B245C274CE74A6B3042B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3CCFAEA0DE21153D21E81424 /* MITO.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		440D1309AC458C9E14E5CA9F = {
+			isa = PBXGroup;
+			children = (
+				0755DEDA720F4722661AAE14 /* Resources */,
+				E34191CD38A2B2DDFD11621B /* Sources */,
+				4233B245C274CE74A6B3042B /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8A3A70139A236ACD21A9D31C /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				D99BD70DCF7437F78570B633 /* MITOState.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		96E272FCEE9A3F73A93A2A62 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				F73AB4C99A0043BD237D53F3 /* CharacterStageView.swift */,
+				9EF7B619F9C70213CB706485 /* ContentView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		A555B7C60D80BDF6BB9324A5 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				4AC71A63B3A4ABD716D97D9C /* MITOBridgeClient.swift */,
+				35B37561584A94647379CC60 /* VoiceSessionManager.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		E34191CD38A2B2DDFD11621B /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				771311623B93C09222ED1AFA /* MITOiOSApp.swift */,
+				8A3A70139A236ACD21A9D31C /* Models */,
+				A555B7C60D80BDF6BB9324A5 /* Services */,
+				96E272FCEE9A3F73A93A2A62 /* Views */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2B8E0102F7EFF193465CCCF1 /* MITO */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6FE390BFB7A93EA9C5A52855 /* Build configuration list for PBXNativeTarget "MITO" */;
+			buildPhases = (
+				9E1CB695D65912BC3931AD59 /* Sources */,
+				7865087532BB3B2B6B5F274C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MITO;
+			packageProductDependencies = (
+			);
+			productName = MITO;
+			productReference = 3CCFAEA0DE21153D21E81424 /* MITO.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		FA7BD3096A9A9D9FD18A26D8 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 5488AB1EB523A4A953D964B6 /* Build configuration list for PBXProject "MITO" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 440D1309AC458C9E14E5CA9F;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4233B245C274CE74A6B3042B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2B8E0102F7EFF193465CCCF1 /* MITO */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		7865087532BB3B2B6B5F274C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				81151D25EE9CC78FF6D196F0 /* Assets.xcassets in Resources */,
+				EAA0AB88E56D412261F1CCD2 /* Happy.mp4 in Resources */,
+				F37ACAB6C2D448E738080583 /* Idle.mp4 in Resources */,
+				7A6CDFE13031DF3CD46C26C3 /* Listening.mp4 in Resources */,
+				DF020C031F9148D70E587F9F /* Sad.mp4 in Resources */,
+				D62C766C022839AFCC2DADCB /* Speaking.mp4 in Resources */,
+				7B2B8E3D43213FC35ACE1481 /* Thinking.mp4 in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		9E1CB695D65912BC3931AD59 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				86912D57B5EE980143C7807C /* CharacterStageView.swift in Sources */,
+				C3511309A33B97407EF234B9 /* ContentView.swift in Sources */,
+				D8CD715AE9B61468E74BFF1C /* MITOBridgeClient.swift in Sources */,
+				5C80E4430C08A4B3F8482D12 /* MITOState.swift in Sources */,
+				04A8E2A6839E26B9BD3B7999 /* MITOiOSApp.swift in Sources */,
+				DC34F275F711C610138E0627 /* VoiceSessionManager.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		60D27E773AF40A0D52CA675D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mito.companion.MITO;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		86BF15112940CA5A47CDF252 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 2.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		A62FA476181F26281562D7C0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mito.companion.MITO;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B8FEA2CC65BE713ECAC18C85 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 2.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5488AB1EB523A4A953D964B6 /* Build configuration list for PBXProject "MITO" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B8FEA2CC65BE713ECAC18C85 /* Debug */,
+				86BF15112940CA5A47CDF252 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6FE390BFB7A93EA9C5A52855 /* Build configuration list for PBXNativeTarget "MITO" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A62FA476181F26281562D7C0 /* Debug */,
+				60D27E773AF40A0D52CA675D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = FA7BD3096A9A9D9FD18A26D8 /* Project object */;
+}

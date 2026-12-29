@@ -9,8 +9,9 @@ env_vars = dotenv_values(".env")
 CO_API_KEY = env_vars.get("CO_API_KEY")
 
 
-from cohere import ClientV2
-co = ClientV2(api_key=CO_API_KEY)
+from typing import Any
+from cohere import ClientV2  # type: ignore
+co: Any = ClientV2(api_key=CO_API_KEY) if CO_API_KEY else None
  
 
 funcs = [  
@@ -59,6 +60,8 @@ ChatHistory = [
 
 
 def FirstLayerDMM(prompt: str = "test"):
+    if co is None:
+        return [f"general {prompt}"]
     try:
         response_obj = co.chat(
             model="command-r-08-2024",
@@ -72,7 +75,8 @@ def FirstLayerDMM(prompt: str = "test"):
         print(f"[MITO] Cohere Error: {e}")
         return [f"general {prompt}"]
 
-    response = response_obj.message.content[0].text
+    content_blocks = response_obj.message.content or []
+    response = content_blocks[0].text if content_blocks else f"general {prompt}"
 
     response = response.replace("\n", "")
     response = response.split(",")
