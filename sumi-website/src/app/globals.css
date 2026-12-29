@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: #06060b;
+  color: #fff7f2;
+}
+
+/* Soft filmic grain for premium depth */
+.noise-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  opacity: 0.028;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.8) 0.5px, transparent 0.5px);
+  background-size: 3px 3px;
+}
+
+/* Subtle luxury glass surface */
+.glass-surface {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.text-gradient-sumi {
+  background: linear-gradient(135deg, #fff7f2 0%, #fbcfe8 48%, #c4b5fd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes zzzRise {
+  0% { transform: translate(0, 0) scale(0.8); opacity: 0; }
+  20% { opacity: 0.95; }
+  100% { transform: translate(12px, -54px) scale(1.18); opacity: 0; }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.zzz-float-1 { animation: zzzRise 2.6s ease-out infinite; }
+.zzz-float-2 { animation: zzzRise 2.6s ease-out 0.85s infinite; }
+.zzz-float-3 { animation: zzzRise 2.6s ease-out 1.7s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .zzz-float-1,
+  .zzz-float-2,
+  .zzz-float-3 {
+    animation: none !important;
+  }
+}
