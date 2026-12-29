@@ -439,29 +439,93 @@ def _handle_quick_tools(query: str, memory: dict[str, Any]) -> Optional[tuple[st
             except Exception:
                 pass
 
-    # Safe Mac app open command when explicitly requested
-    open_match = re.match(r"^open (?:app |on mac )?([a-zA-Z0-9 .+-]{2,30})$", q, flags=re.IGNORECASE)
-    if open_match and platform.system() == "Darwin":
-        target = open_match.group(1).strip()
-        allowed_web = {
-            "youtube": "https://www.youtube.com",
-            "google": "https://www.google.com",
-            "instagram": "https://www.instagram.com",
-            "whatsapp": "https://web.whatsapp.com",
-        }
-        if target.lower() in allowed_web:
-            try:
-                subprocess.Popen(["open", allowed_web[target.lower()]])
-                return (f"Okay, maine Mac par {target} open kar diya hai.", "happy", None)
-            except Exception:
-                pass
-        else:
-            try:
-                res = subprocess.run(["open", "-a", target], capture_output=True, timeout=4)
-                if res.returncode == 0:
-                    return (f"Done! Maine {target} open kar diya hai.", "happy", None)
-            except Exception:
-                pass
+    # Natural Mac automation (English & Hinglish): open/close apps, volume, YouTube, Google search
+    if platform.system() == "Darwin":
+        from BACKEND.Automation import CloseApp, GoogleSearch, OpenApp, PlayYoutube, System, YouTubeSearch, resolve_app_name
+
+        # 1. Volume / mute controls
+        if re.search(r"\b(unmute|sound on|volume on)\b", ql):
+            ok = System("unmute")
+            return ("Sound unmute kar diya hai!" if ok else "Sorry, sound unmute nahi ho paya.", "happy" if ok else "sad", None)
+        if re.search(r"\b(mute|sound off|awaz band)\b", ql):
+            ok = System("mute")
+            return ("Okay, sound mute kar diya hai." if ok else "Sorry, mute nahi ho paya.", "happy" if ok else "sad", None)
+        if re.search(r"\b(volume up|increase volume|louder|awaz badhao|awaz tez)\b", ql):
+            ok = System("volume_up")
+            return ("Volume badha diya hai!" if ok else "Sorry, volume change nahi ho paya.", "happy" if ok else "sad", None)
+        if re.search(r"\b(volume down|decrease volume|lower volume|quieter|awaz kam)\b", ql):
+            ok = System("volume_down")
+            return ("Volume kam kar diya hai." if ok else "Sorry, volume change nahi ho paya.", "happy" if ok else "sad", None)
+
+        # 2. Natural app open patterns (English + Hinglish: "Can you open WhatsApp for me", "WhatsApp khol do", etc.)
+        open_target: Optional[str] = None
+        open_patterns = [
+            r"(?:can you |could you |please |pls |hey sumi[, ]+|sumi[, ]+)?(?:open|launch|start|run)\s+(?:up\s+)?(?:the\s+|my\s+|app\s+|on mac\s+)?([a-zA-Z0-9 .+-]{2,32}?)(?:\s+(?:app|application|for me|on mac|please|pls|right now|now|yaar|baby|honey))?[.!?]*$",
+            r"^(?:can you |please |sumi[, ]+)?([a-zA-Z0-9 .+-]{2,28}?)\s+(?:khol(?:o| do| dena| de| sakti ho)?|open kar(?:o| do| dena| de)?)(?:\s+(?:na|please|pls|yaar))?[.!?]*$",
+        ]
+        for pat in open_patterns:
+            m = re.search(pat, q, flags=re.IGNORECASE)
+            if m:
+                cand = m.group(1).strip(" .,!?")
+                # Ignore generic non-app conversational phrases ("open up to me", "open my heart")
+                if cand.lower() not in {"it", "up", "file", "my heart", "the door", "up to me", "your eyes", "mind"}:
+                    open_target = cand
+                    break
+
+        if open_target:
+            resolved_name = resolve_app_name(open_target)
+            ok = OpenApp(open_target)
+            pet = personality_engine.next_pet_name()
+            if ok:
+                return (f"Done, {pet}! Maine {resolved_name} open kar diya hai.", "happy", None)
+            return (f"Sorry {pet}, mujhe {resolved_name} open karne mein problem aayi. Check kar lo ki app installed hai ya nahi.", "sad", None)
+
+        # 3. Natural app close patterns (English + Hinglish)
+        close_target: Optional[str] = None
+        close_patterns = [
+            r"(?:can you |could you |please |pls |sumi[, ]+)?(?:close|quit|exit|shut)\s+(?:the\s+|my\s+|app\s+)?([a-zA-Z0-9 .+-]{2,32}?)(?:\s+(?:app|for me|on mac|please|pls|now))?[.!?]*$",
+            r"^(?:please |sumi[, ]+)?([a-zA-Z0-9 .+-]{2,28}?)\s+(?:band kar(?:o| do| dena| de)?|close kar(?:o| do)?)[.!?]*$",
+        ]
+        for pat in close_patterns:
+            m = re.search(pat, q, flags=re.IGNORECASE)
+            if m:
+                cand = m.group(1).strip(" .,!?")
+                if cand.lower() not in {"it", "this", "eyes", "door", "mouth", "listening"}:
+                    close_target = cand
+                    break
+
+        if close_target:
+            resolved_name = resolve_app_name(close_target)
+            ok = CloseApp(close_target)
+            pet = personality_engine.next_pet_name()
+            if ok:
+                return (f"Okay {pet}, maine {resolved_name} band kar diya hai.", "happy", None)
+            return (f"Hmm, {resolved_name} close nahi ho paya — shayad woh open nahi tha.", "thinking", None)
+
+        # 4. Play on YouTube
+        yt_play = re.search(r"(?:can you |please |sumi[, ]+)?play\s+(.+?)(?:\s+on\s+youtube)?[.!?]*$", q, flags=re.IGNORECASE)
+        if yt_play and "game" not in ql:
+            song = yt_play.group(1).strip()
+            if song and len(song.split()) <= 10:
+                if PlayYoutube(song):
+                    return (f"Okay! YouTube par {song} chala rahi hu.", "happy", None)
+                YouTubeSearch(song)
+                return (f"Maine YouTube par {song} search kar diya hai!", "happy", None)
+
+        # 5. Google / YouTube search
+        g_search = re.search(r"(?:search\s+(?:google\s+)?for|google)\s+(.+?)[.!?]*$", q, flags=re.IGNORECASE)
+        if g_search:
+            topic = g_search.group(1).strip()
+            if topic:
+                GoogleSearch(topic)
+                return (f"Maine Google par {topic} search kar diya hai.", "happy", None)
+
+        yt_search = re.search(r"(?:search\s+youtube\s+for|youtube\s+(?:par|pe)\s+search)\s+(.+?)[.!?]*$", q, flags=re.IGNORECASE)
+        if yt_search:
+            topic = yt_search.group(1).strip()
+            if topic:
+                YouTubeSearch(topic)
+                return (f"Maine YouTube par {topic} search kar diya hai.", "happy", None)
 
     return None
 

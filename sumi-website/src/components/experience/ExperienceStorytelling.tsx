@@ -8,7 +8,7 @@ import { SumiCharacter, type SumiPose } from "../character/SumiCharacter";
 
 const MEMORY_NODES = [
   { label: "Preferences", x: 18, y: 22 },
-  { label: "KIIT & Places", x: 82, y: 24 },
+  { label: "ITER & Places", x: 82, y: 24 },
   { label: "Routines", x: 14, y: 70 },
   { label: "Projects", x: 84, y: 72 },
   { label: "Reminders", x: 50, y: 12 },
@@ -160,7 +160,7 @@ export function ExperienceStorytelling() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.25 }}
-              className="absolute bottom-5 left-5 right-5 z-20 space-y-2 rounded-2xl border border-white/12 bg-obsidian/92 p-4 backdrop-blur-xl"
+              className="absolute bottom-5 left-5 right-5 z-20 space-y-2 rounded-2xl border border-white/15 bg-obsidian/95 p-4 backdrop-blur-xl"
             >
               <div className="text-[11px] font-mono uppercase tracking-wider text-lavender-soft">
                 {selectedPlace.category} • {selectedPlace.name}
@@ -220,7 +220,7 @@ export function ExperienceStorytelling() {
                     className={`rounded-full border px-4 py-2 text-xs font-medium transition ${
                       voiceMood.id === m.id
                         ? "border-blush-pastel/60 bg-blush-pastel/20 text-cream"
-                        : "border-white/12 bg-white/[0.03] text-cream/65 hover:border-white/30 hover:text-cream"
+                        : "border-white/15 bg-white/[0.03] text-cream/65 hover:border-white/30 hover:text-cream"
                     }`}
                   >
                     {m.label}
@@ -285,7 +285,7 @@ export function ExperienceStorytelling() {
                 className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
                   desktopState.id === st.id
                     ? "border-lavender-soft/60 bg-lavender-soft/20 text-cream"
-                    : "border-white/12 bg-white/[0.03] text-cream/65 hover:text-cream"
+                    : "border-white/15 bg-white/[0.03] text-cream/65 hover:text-cream"
                 }`}
               >
                 {st.label}
@@ -295,7 +295,7 @@ export function ExperienceStorytelling() {
         </div>
 
         {/* Cinematic macOS mockup */}
-        <div className="relative h-[420px] w-full overflow-hidden rounded-[32px] border border-white/12 bg-[radial-gradient(circle_at_30%_25%,rgba(167,139,250,0.22),transparent_55%),radial-gradient(circle_at_75%_65%,rgba(249,168,212,0.18),transparent_50%),#0a0a14] shadow-[0_30px_90px_rgba(0,0,0,0.65)] sm:h-[480px]">
+        <div className="relative h-[420px] w-full overflow-hidden rounded-[32px] border border-white/15 bg-[radial-gradient(circle_at_30%_25%,rgba(167,139,250,0.22),transparent_55%),radial-gradient(circle_at_75%_65%,rgba(249,168,212,0.18),transparent_50%),#0a0a14] shadow-[0_30px_90px_rgba(0,0,0,0.65)] sm:h-[480px]">
           {/* macOS menu bar */}
           <div className="flex h-8 items-center justify-between border-b border-white/10 bg-black/45 px-4 text-[11px] text-cream/70 backdrop-blur-md">
             <div className="flex items-center gap-4">

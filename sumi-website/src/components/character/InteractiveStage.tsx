@@ -151,7 +151,7 @@ export function InteractiveStage() {
                     onClick={() => setActive(action)}
                     className={`group flex items-center gap-3.5 rounded-2xl border px-4 py-3.5 text-left transition ${
                       isSelected
-                        ? "border-blush-pastel/50 bg-gradient-to-r from-blush-pastel/18 to-lavender-soft/12 text-cream shadow-[0_8px_30px_rgba(249,168,212,0.15)]"
+                        ? "border-blush-pastel/50 bg-gradient-to-r from-blush-pastel/20 to-lavender-soft/15 text-cream shadow-[0_8px_30px_rgba(249,168,212,0.15)]"
                         : "border-white/10 bg-white/[0.03] text-cream/75 hover:border-white/25 hover:bg-white/[0.07] hover:text-cream"
                     }`}
                   >

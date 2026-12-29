@@ -11,7 +11,7 @@ export function ClosingAndFooter() {
       <section className="relative overflow-hidden px-6 pb-20 pt-24 sm:px-10">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blush-pastel/18 blur-[130px]"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blush-pastel/20 blur-[130px]"
         />
         <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center text-center">
           <motion.div

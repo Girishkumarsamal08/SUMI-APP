@@ -125,79 +125,167 @@ def PlayYoutube(query):
 
 
 
-def OpenApp(app, sess=requests.session()):
+APP_ALIASES: dict[str, str] = {
+    "whatsapp": "WhatsApp",
+    "whats app": "WhatsApp",
+    "chrome": "Google Chrome",
+    "google chrome": "Google Chrome",
+    "safari": "Safari",
+    "notes": "Notes",
+    "apple notes": "Notes",
+    "music": "Music",
+    "apple music": "Music",
+    "spotify": "Spotify",
+    "vscode": "Visual Studio Code",
+    "vs code": "Visual Studio Code",
+    "visual studio code": "Visual Studio Code",
+    "code": "Visual Studio Code",
+    "telegram": "Telegram",
+    "discord": "Discord",
+    "finder": "Finder",
+    "settings": "System Settings",
+    "system settings": "System Settings",
+    "terminal": "Terminal",
+    "calendar": "Calendar",
+    "calculator": "Calculator",
+    "photos": "Photos",
+    "facetime": "FaceTime",
+    "messages": "Messages",
+    "mail": "Mail",
+    "zoom": "zoom.us",
+    "slack": "Slack",
+}
 
+WEB_FALLBACKS: dict[str, str] = {
+    "whatsapp": "https://web.whatsapp.com",
+    "whats app": "https://web.whatsapp.com",
+    "youtube": "https://www.youtube.com",
+    "google": "https://www.google.com",
+    "instagram": "https://www.instagram.com",
+    "facebook": "https://www.facebook.com",
+    "twitter": "https://x.com",
+    "x": "https://x.com",
+    "gmail": "https://mail.google.com",
+    "chatgpt": "https://chatgpt.com",
+    "github": "https://github.com",
+    "netflix": "https://www.netflix.com",
+    "reddit": "https://www.reddit.com",
+    "linkedin": "https://www.linkedin.com",
+}
+
+
+def resolve_app_name(app: str) -> str:
+    clean = " ".join((app or "").strip().split())
+    return APP_ALIASES.get(clean.lower(), clean)
+
+
+def OpenApp(app, sess=None) -> bool:
+    clean = " ".join((app or "").strip().strip(".,!?").split())
+    if not clean:
+        return False
+    key = clean.lower()
+    resolved = resolve_app_name(clean)
+
+    # 1. Always try native macOS app FIRST (check returncode — open -a does not raise!)
     try:
-        subprocess.run(["open", "-a", app])
-        return True
-    except:
-        def extract_links(html):
-            if html is None:
-                return []
-            soup = BeautifulSoup(html, 'html.parser')
-            links = soup.find_all('a', {'jsname': 'UWckNb'})
-            return [link.get('href') for link in links if isinstance(link, Tag)]
-        
-        def search_google(query):
-            url = f"https://www.google.com/search?q={query}"
-            headers = {"User-Agent": useragent}
-            response = sess.get(url, headers=headers)
+        res = subprocess.run(["open", "-a", resolved], capture_output=True, text=True, timeout=6)
+        if res.returncode == 0:
+            return True
+    except Exception as e:
+        print(f"[SUMI OpenApp] Native launch error for {resolved}: {e}")
 
-            if response.status_code == 200:
-                return response.text
-            else:
-                print("Failed to retrieve Google search results.")
-            return None
-        
-        html = search_google(app)
-
-        if html:
-            links = extract_links(html)
-            if links and isinstance(links[0], str):
-                webopen(links[0])
-        return True
-
-
-
-def CloseApp(app):
-    if "chrome" in app:
-        pass
-    else:
+    # 2. Known web fallback (e.g. YouTube, Instagram, or WhatsApp Web if native missing)
+    if key in WEB_FALLBACKS:
         try:
-            cmd = f'tell application "{app}" to quit'
-            result = subprocess.run(["osascript", "-e", cmd], capture_output=True)
-            if result.returncode == 0:
-                return True
-            subprocess.run(["pkill", "-f", app])
+            webopen(WEB_FALLBACKS[key])
             return True
         except Exception:
-            return False
-        
-def System(command):
-    if keyboard is None:
-        print("[MITO] keyboard module unavailable for volume controls.")
+            pass
+
+    # 3. Direct domain-like target (e.g. "open github.com")
+    if "." in clean and " " not in clean:
+        url = clean if clean.startswith(("http://", "https://")) else f"https://{clean}"
+        try:
+            webopen(url)
+            return True
+        except Exception:
+            pass
+
+    # 4. Last-resort Google result fallback
+    try:
+        client_sess = sess if sess is not None else requests.session()
+        response = client_sess.get(
+            f"https://www.google.com/search?q={clean}",
+            headers={"User-Agent": useragent},
+            timeout=5,
+        )
+        if response.status_code == 200:
+            soup = BeautifulSoup(response.text, 'html.parser')
+            links = soup.find_all('a', {'jsname': 'UWckNb'})
+            hrefs = [link.get('href') for link in links if isinstance(link, Tag)]
+            if hrefs and isinstance(hrefs[0], str):
+                webopen(hrefs[0])
+                return True
+    except Exception:
+        pass
+    return False
+
+
+def CloseApp(app) -> bool:
+    clean = " ".join((app or "").strip().strip(".,!?").split())
+    if not clean:
         return False
-    def mute():
+    resolved = resolve_app_name(clean)
+    try:
+        cmd = f'tell application "{resolved}" to quit'
+        result = subprocess.run(["osascript", "-e", cmd], capture_output=True, text=True, timeout=5)
+        if result.returncode == 0:
+            return True
+        pk = subprocess.run(["pkill", "-if", resolved], capture_output=True, timeout=4)
+        return pk.returncode == 0
+    except Exception:
+        return False
+
+
+def System(command) -> bool:
+    cmd = (command or "").strip().lower()
+    # Use native macOS AppleScript first (works reliably without root/accessibility!)
+    try:
+        if cmd == "mute":
+            res = subprocess.run(["osascript", "-e", "set volume with output muted"], capture_output=True, timeout=4)
+            return res.returncode == 0
+        if cmd == "unmute":
+            res = subprocess.run(["osascript", "-e", "set volume without output muted"], capture_output=True, timeout=4)
+            return res.returncode == 0
+        if cmd in ("volume_up", "volume up"):
+            res = subprocess.run(
+                ["osascript", "-e", "set volume output volume ((output volume of (get volume settings)) + 10)"],
+                capture_output=True,
+                timeout=4,
+            )
+            return res.returncode == 0
+        if cmd in ("volume_down", "volume down"):
+            res = subprocess.run(
+                ["osascript", "-e", "set volume output volume ((output volume of (get volume settings)) - 10)"],
+                capture_output=True,
+                timeout=4,
+            )
+            return res.returncode == 0
+    except Exception as e:
+        print(f"[SUMI System] AppleScript error: {e}")
+
+    if keyboard is None:
+        return False
+    if cmd == "mute":
         keyboard.press_and_release("volume mute")
-
-    def unmute():
+    elif cmd == "unmute":
         keyboard.press_and_release("volume unmute")
-    
-    def volume_up():
+    elif cmd in ("volume_up", "volume up"):
         keyboard.press_and_release("volume up")
-
-    def volume_down():
+    elif cmd in ("volume_down", "volume down"):
         keyboard.press_and_release("volume down")
-
-    if command == "mute":
-        mute()
-    elif command == "unmute":
-        unmute()
-    elif command == "volume_up":
-        volume_up()
-    elif command == "volume_down":
-        volume_down()
-    
+    else:
+        return False
     return True
 
 async def TranslateAndExecute(commands: list[str]):

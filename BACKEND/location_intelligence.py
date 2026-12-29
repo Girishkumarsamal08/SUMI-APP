@@ -4,7 +4,7 @@ Phase 3 — Location Awareness & Place Intelligence for SUMI.
 
 - Recognizes real-world place categories (university/college, mall, market,
   airport, railway station, hospital, park, gym, cafe, restaurant, office, temple).
-- Resolves known landmarks (e.g. KIIT, Esplanade Mall) + personal saved places (Data/places_memory.json).
+- Resolves known landmarks (e.g. ITER, Esplanade Mall) + personal saved places (Data/places_memory.json).
 - Optionally queries Google Maps Places API (if GOOGLE_MAPS_API_KEY set) or OpenStreetMap Nominatim
   when online — never fabricates facts about unfamiliar places!
 - Never tracks GPS silently without explicit user permission.
@@ -28,8 +28,13 @@ _lock = Lock()
 
 # Built-in regional & universal place knowledge (no fabricated details)
 _KNOWN_PLACES: dict[str, dict[str, str]] = {
-    "kiit": {"name": "KIIT University", "category": "college", "city": "Bhubaneswar"},
-    "kiit university": {"name": "KIIT University", "category": "college", "city": "Bhubaneswar"},
+    "iter": {"name": "ITER, SOA University", "category": "college", "city": "Bhubaneswar"},
+    "iter college": {"name": "ITER, SOA University", "category": "college", "city": "Bhubaneswar"},
+    "iter university": {"name": "ITER, SOA University", "category": "college", "city": "Bhubaneswar"},
+    "soa": {"name": "SOA University (ITER)", "category": "college", "city": "Bhubaneswar"},
+    "soa university": {"name": "SOA University (ITER)", "category": "college", "city": "Bhubaneswar"},
+    "siksha o anusandhan": {"name": "Siksha 'O' Anusandhan (ITER)", "category": "college", "city": "Bhubaneswar"},
+    "jagamara": {"name": "Jagamara", "category": "neighbourhood", "city": "Bhubaneswar"},
     "esplanade": {"name": "Esplanade One Mall", "category": "mall", "city": "Bhubaneswar"},
     "esplanade mall": {"name": "Esplanade One Mall", "category": "mall", "city": "Bhubaneswar"},
     "esplanade one": {"name": "Esplanade One Mall", "category": "mall", "city": "Bhubaneswar"},
@@ -41,7 +46,7 @@ _KNOWN_PLACES: dict[str, dict[str, str]] = {
 }
 
 _CATEGORY_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("college", ("college", "university", "campus", "class", "classes", "kiit", "iit", "nit", "school", "library", "lab", "hostel")),
+    ("college", ("college", "university", "campus", "class", "classes", "iter", "soa", "iit", "nit", "school", "library", "lab", "hostel")),
     ("airport", ("airport", "flight", "terminal")),
     ("station", ("railway station", "train station", "station", "metro", "bus stand")),
     ("hospital", ("hospital", "clinic", "doctor", "checkup", "pharmacy", "medical")),
@@ -130,7 +135,7 @@ def infer_category(text: str) -> Optional[str]:
 
 
 def extract_destination(text: str) -> Optional[str]:
-    """Extract a destination name from phrases like 'I'm going to KIIT today'."""
+    """Extract a destination name from phrases like 'I'm going to ITER today'."""
     q = (text or "").strip()
     patterns = [
         r"(?:i(?:'m| am)|gonna|will be|heading|leaving|going)\s+(?:to|towards|over to|for|at)\s+(?:the\s+|my\s+)?([A-Za-z0-9][A-Za-z0-9 '&-]{1,40})",

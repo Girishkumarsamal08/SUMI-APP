@@ -50,7 +50,7 @@ export function HeroSection() {
       <motion.div
         style={{ x: charX, y: charY }}
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-[8%] right-[16%] h-[320px] w-[320px] rounded-full bg-blush-pastel/18 blur-[110px]"
+        className="pointer-events-none absolute bottom-[8%] right-[16%] h-[320px] w-[320px] rounded-full bg-blush-pastel/20 blur-[110px]"
       />
 
       <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-12">
@@ -60,7 +60,7 @@ export function HeroSection() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1.5 backdrop-blur-md"
+            className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 backdrop-blur-md"
           >
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
@@ -87,7 +87,7 @@ export function HeroSection() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.2 }}
-            className="mt-7 max-w-xl text-base leading-relaxed text-cream/68 sm:text-lg"
+            className="mt-7 max-w-xl text-base leading-relaxed text-cream/70 sm:text-lg"
           >
             Meet SUMI — your living AI companion. She listens, remembers,
             understands, and brings a little warmth into your everyday life.
@@ -146,14 +146,20 @@ export function HeroSection() {
           </div>
 
           <div
-            onMouseEnter={() => setHeroPose("wave")}
-            onMouseLeave={() => setHeroPose("wave")}
+            onMouseEnter={() => {
+              setHeroPose("laugh");
+              setWhisper("Hehe, hi there!");
+            }}
+            onMouseLeave={() => {
+              setHeroPose("wave");
+              setWhisper(null);
+            }}
             className="relative flex items-end justify-center"
           >
             {/* Subtle halo ring behind her */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-12 h-[300px] w-[300px] rounded-full border border-white/[0.07] bg-gradient-to-t from-blush-pastel/10 via-lavender-soft/8 to-transparent blur-[1px] sm:h-[360px] sm:w-[360px]"
+              className="pointer-events-none absolute bottom-12 h-[300px] w-[300px] rounded-full border border-white/[0.07] bg-gradient-to-t from-blush-pastel/10 via-lavender-soft/10 to-transparent blur-[1px] sm:h-[360px] sm:w-[360px]"
             />
             <SumiCharacter pose={heroPose} size="hero" onClick={handleClickCharacter} />
           </div>

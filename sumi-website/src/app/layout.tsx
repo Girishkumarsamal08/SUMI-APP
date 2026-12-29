@@ -28,7 +28,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sumi-app.vercel.app"),
+  metadataBase: new URL("https://sumi-app-xi.vercel.app"),
   title: "SUMI — Not just an AI. Someone who stays.",
   description:
     "Meet SUMI — your living 3D personal AI companion for macOS and iPhone. She listens, remembers, understands your world, and brings warmth to everyday life.",

@@ -62,7 +62,7 @@ export function FeatureGrid() {
                 />
                 <div className="relative z-10 flex h-full flex-col justify-between gap-6">
                   <div className="flex items-start justify-between">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/12 bg-white/[0.06] text-cream">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.06] text-cream">
                       <Icon className="h-5 w-5" />
                     </span>
                     <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-cream/45">

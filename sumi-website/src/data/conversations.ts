@@ -30,8 +30,8 @@ export const CONVERSATION_SCENARIOS: ConversationScenario[] = [
     mode: "Casual",
     emotion: "Warm",
     messages: [
-      { sender: "user", text: "SUMI, I'm going to KIIT today." },
-      { sender: "sumi", text: "Ohh, KIIT today? Is it for classes or some work, sweetheart?" },
+      { sender: "user", text: "SUMI, I'm going to ITER today." },
+      { sender: "sumi", text: "Ohh, ITER today? Is it for classes or some work, sweetheart?" },
       { sender: "user", text: "Just morning lectures and a lab." },
       { sender: "sumi", text: "Have a lovely, productive day then! Don't forget your essentials, and be careful on the road." },
     ],
@@ -109,12 +109,12 @@ export interface PlaceExample {
 
 export const PLACE_EXAMPLES: PlaceExample[] = [
   {
-    id: "kiit",
-    name: "KIIT University",
+    id: "iter",
+    name: "ITER (SOA)",
     category: "College",
     coords: { x: 24, y: 32 },
-    userLine: "I'm going to KIIT today.",
-    sumiReply: "Okay, honey! Have a lovely day. Don't forget your essentials. Come back soon, okay?",
+    userLine: "I'm going to ITER today.",
+    sumiReply: "Okay, honey! Have a lovely day at ITER. Don't forget your essentials. Come back soon, okay?",
   },
   {
     id: "mall",
