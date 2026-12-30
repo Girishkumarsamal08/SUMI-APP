@@ -38,23 +38,23 @@ CUTE_PET_NAMES: tuple[str, ...] = (
     "baby",
 )
 
-# Voice pacing & expression profiles for every feeling
+# Voice pacing & expression profiles for every feeling — tuned for a cute, soft, young, loving Hindi girl voice!
 EMOTION_PROFILES: dict[str, dict] = {
-    "excited":    {"expression": "laughing", "rate": 0.54, "pitch": 1.15, "edge_rate": "+8%",  "edge_pitch": "+6Hz", "el_stability": 0.32, "el_style": 0.72, "say_rate": 200},
-    "happy":      {"expression": "laughing", "rate": 0.52, "pitch": 1.12, "edge_rate": "+4%",  "edge_pitch": "+4Hz", "el_stability": 0.40, "el_style": 0.58, "say_rate": 192},
-    "laughing":   {"expression": "laughing", "rate": 0.54, "pitch": 1.16, "edge_rate": "+6%",  "edge_pitch": "+7Hz", "el_stability": 0.28, "el_style": 0.78, "say_rate": 202},
-    "playful":    {"expression": "greeting", "rate": 0.52, "pitch": 1.12, "edge_rate": "+5%",  "edge_pitch": "+5Hz", "el_stability": 0.38, "el_style": 0.62, "say_rate": 195},
-    "loving":     {"expression": "speaking", "rate": 0.47, "pitch": 1.07, "edge_rate": "-2%",  "edge_pitch": "+2Hz", "el_stability": 0.50, "el_style": 0.55, "say_rate": 176},
-    "caring":     {"expression": "speaking", "rate": 0.46, "pitch": 1.04, "edge_rate": "-5%",  "edge_pitch": "+1Hz", "el_stability": 0.58, "el_style": 0.42, "say_rate": 170},
-    "tired":      {"expression": "sitting",  "rate": 0.44, "pitch": 1.01, "edge_rate": "-7%",  "edge_pitch": "-1Hz", "el_stability": 0.62, "el_style": 0.35, "say_rate": 164},
-    "stressed":   {"expression": "speaking", "rate": 0.45, "pitch": 1.02, "edge_rate": "-6%",  "edge_pitch": "+0Hz", "el_stability": 0.60, "el_style": 0.38, "say_rate": 168},
-    "sad":        {"expression": "sad",      "rate": 0.44, "pitch": 0.99, "edge_rate": "-8%",  "edge_pitch": "-2Hz", "el_stability": 0.64, "el_style": 0.30, "say_rate": 162},
-    "frustrated": {"expression": "listening","rate": 0.47, "pitch": 1.03, "edge_rate": "-4%",  "edge_pitch": "+0Hz", "el_stability": 0.55, "el_style": 0.40, "say_rate": 174},
-    "confused":   {"expression": "thinking", "rate": 0.48, "pitch": 1.05, "edge_rate": "-2%",  "edge_pitch": "+2Hz", "el_stability": 0.52, "el_style": 0.36, "say_rate": 178},
-    "bored":      {"expression": "playful",  "rate": 0.51, "pitch": 1.11, "edge_rate": "+3%",  "edge_pitch": "+4Hz", "el_stability": 0.40, "el_style": 0.55, "say_rate": 190},
-    "assistant":  {"expression": "speaking", "rate": 0.50, "pitch": 1.06, "edge_rate": "+1%",  "edge_pitch": "+2Hz", "el_stability": 0.55, "el_style": 0.28, "say_rate": 186},
-    "sleepy":     {"expression": "sleeping", "rate": 0.41, "pitch": 0.97, "edge_rate": "-12%", "edge_pitch": "-3Hz", "el_stability": 0.70, "el_style": 0.25, "say_rate": 152},
-    "casual":     {"expression": "speaking", "rate": 0.50, "pitch": 1.09, "edge_rate": "+0%",  "edge_pitch": "+3Hz", "el_stability": 0.45, "el_style": 0.48, "say_rate": 184},
+    "excited":    {"expression": "laughing", "rate": 0.54, "pitch": 1.24, "edge_rate": "+8%",  "edge_pitch": "+15Hz", "el_stability": 0.30, "el_style": 0.78, "say_rate": 202},
+    "happy":      {"expression": "laughing", "rate": 0.52, "pitch": 1.22, "edge_rate": "+5%",  "edge_pitch": "+14Hz", "el_stability": 0.36, "el_style": 0.68, "say_rate": 195},
+    "laughing":   {"expression": "laughing", "rate": 0.54, "pitch": 1.25, "edge_rate": "+7%",  "edge_pitch": "+16Hz", "el_stability": 0.28, "el_style": 0.82, "say_rate": 204},
+    "playful":    {"expression": "greeting", "rate": 0.52, "pitch": 1.21, "edge_rate": "+6%",  "edge_pitch": "+13Hz", "el_stability": 0.35, "el_style": 0.68, "say_rate": 196},
+    "loving":     {"expression": "speaking", "rate": 0.48, "pitch": 1.18, "edge_rate": "+0%",  "edge_pitch": "+10Hz", "el_stability": 0.44, "el_style": 0.62, "say_rate": 180},
+    "caring":     {"expression": "speaking", "rate": 0.47, "pitch": 1.16, "edge_rate": "-3%",  "edge_pitch": "+9Hz",  "el_stability": 0.52, "el_style": 0.50, "say_rate": 174},
+    "tired":      {"expression": "sitting",  "rate": 0.45, "pitch": 1.13, "edge_rate": "-5%",  "edge_pitch": "+7Hz",  "el_stability": 0.58, "el_style": 0.40, "say_rate": 168},
+    "stressed":   {"expression": "speaking", "rate": 0.46, "pitch": 1.14, "edge_rate": "-4%",  "edge_pitch": "+8Hz",  "el_stability": 0.56, "el_style": 0.42, "say_rate": 170},
+    "sad":        {"expression": "sad",      "rate": 0.44, "pitch": 1.12, "edge_rate": "-6%",  "edge_pitch": "+6Hz",  "el_stability": 0.60, "el_style": 0.36, "say_rate": 164},
+    "frustrated": {"expression": "listening","rate": 0.47, "pitch": 1.15, "edge_rate": "-2%",  "edge_pitch": "+8Hz",  "el_stability": 0.52, "el_style": 0.44, "say_rate": 176},
+    "confused":   {"expression": "thinking", "rate": 0.48, "pitch": 1.17, "edge_rate": "+0%",  "edge_pitch": "+11Hz", "el_stability": 0.48, "el_style": 0.42, "say_rate": 180},
+    "bored":      {"expression": "playful",  "rate": 0.51, "pitch": 1.21, "edge_rate": "+4%",  "edge_pitch": "+13Hz", "el_stability": 0.38, "el_style": 0.60, "say_rate": 192},
+    "assistant":  {"expression": "speaking", "rate": 0.50, "pitch": 1.18, "edge_rate": "+3%",  "edge_pitch": "+11Hz", "el_stability": 0.50, "el_style": 0.38, "say_rate": 188},
+    "sleepy":     {"expression": "sleeping", "rate": 0.42, "pitch": 1.10, "edge_rate": "-9%",  "edge_pitch": "+5Hz",  "el_stability": 0.65, "el_style": 0.32, "say_rate": 156},
+    "casual":     {"expression": "speaking", "rate": 0.50, "pitch": 1.20, "edge_rate": "+2%",  "edge_pitch": "+12Hz", "el_stability": 0.40, "el_style": 0.55, "say_rate": 186},
 }
 
 # Robotic / corporate phrases that break SUMI's warmth

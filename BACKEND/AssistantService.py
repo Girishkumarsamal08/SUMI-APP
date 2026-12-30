@@ -888,15 +888,23 @@ def process_message(user_text: str, source: str = "iphone") -> dict:
 
 def synthesize_tts_file(text: str, emotion: str = "casual") -> Optional[tuple[str, str]]:
     """
-    Generate emotion-modulated speech audio file for iPhone/macOS playback.
+    Generate pronunciation-aware, cute young Hindi-accent female speech audio.
     Returns (file_path, mime_type) or None if unavailable (client falls back to device TTS).
     """
     cleaned = clean_reply_text(text)
     if not cleaned:
         return None
 
+    from BACKEND.pronunciation_engine import prepare_text_for_speech
+
+    spoken_text, lang_mode = prepare_text_for_speech(cleaned)
+    if not spoken_text:
+        return None
+
     vs = get_voice_style(emotion)
-    digest = hashlib.sha1(f"{emotion}:{cleaned}".encode("utf-8")).hexdigest()[:16]
+    provider = _get_env("SUMI_TTS_PROVIDER", "auto").lower()
+    voice_id = _get_env("ELEVENLABS_VOICE_ID", "cgSgspJ2msm6clMCkdW9")
+    digest = hashlib.sha1(f"v3-cute-hi:{provider}:{voice_id}:{lang_mode}:{emotion}:{spoken_text}".encode("utf-8")).hexdigest()[:16]
     mp3_path = os.path.join(TTS_CACHE_DIR, f"{digest}.mp3")
     m4a_path = os.path.join(TTS_CACHE_DIR, f"{digest}.m4a")
 
@@ -905,43 +913,48 @@ def synthesize_tts_file(text: str, emotion: str = "casual") -> Optional[tuple[st
     if os.path.exists(m4a_path) and os.path.getsize(m4a_path) > 2048:
         return (m4a_path, "audio/mp4")
 
-    # 1. ElevenLabs (optional — modulated by emotion stability & style!)
-    el_key = _get_env("ELEVENLABS_API_KEY")
-    if el_key and len(el_key) > 20:
-        try:
-            voice_id = _get_env("ELEVENLABS_VOICE_ID", "EXAVITQu4vr4xnSDxMaL")
-            url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
-            resp = requests.post(
-                url,
-                headers={"xi-api-key": el_key, "Content-Type": "application/json", "Accept": "audio/mpeg"},
-                json={
-                    "text": cleaned,
-                    "model_id": "eleven_multilingual_v2",
-                    "voice_settings": {
-                        "stability": vs["el_stability"],
-                        "similarity_boost": 0.78,
-                        "style": vs["el_style"],
-                        "use_speaker_boost": True,
+    # 1. Primary Default (when ELEVENLABS_API_KEY is configured):
+    #    ElevenLabs eleven_multilingual_v2 + Jessica ("cgSgspJ2msm6clMCkdW9" — Playful, Bright, Cute, Young)
+    #    paired with Devanagari & phonetic pronunciation normalization for fluent Hindi/Hinglish!
+    if provider in ("auto", "elevenlabs"):
+        el_key = _get_env("ELEVENLABS_API_KEY")
+        if el_key and len(el_key) > 20:
+            try:
+                url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
+                resp = requests.post(
+                    url,
+                    headers={"xi-api-key": el_key, "Content-Type": "application/json", "Accept": "audio/mpeg"},
+                    json={
+                        "text": spoken_text,
+                        "model_id": "eleven_multilingual_v2",
+                        "voice_settings": {
+                            "stability": vs["el_stability"],
+                            "similarity_boost": 0.80,
+                            "style": vs["el_style"],
+                            "use_speaker_boost": True,
+                        },
                     },
-                },
-                timeout=10,
-            )
-            if resp.status_code == 200 and len(resp.content) > 2048:
-                with open(mp3_path, "wb") as f:
-                    f.write(resp.content)
-                return (mp3_path, "audio/mpeg")
-        except Exception as e:
-            print(f"[Sumi TTS] ElevenLabs skipped: {e}")
+                    timeout=10,
+                )
+                if resp.status_code == 200 and len(resp.content) > 2048:
+                    with open(mp3_path, "wb") as f:
+                        f.write(resp.content)
+                    return (mp3_path, "audio/mpeg")
+                print(f"[Sumi TTS] ElevenLabs HTTP {resp.status_code}: {resp.text[:140]}")
+            except Exception as e:
+                print(f"[Sumi TTS] ElevenLabs skipped: {e}")
 
-    # 2. edge-tts (modulated by emotion pitch & rate!)
+    # 2. Free Neural Fallback: edge-tts Indian female voices (hi-IN-SwaraNeural / en-IN-NeerjaExpressiveNeural)
+    #    - Hindi / Hinglish -> hi-IN-SwaraNeural (native fluent Hindi accent, youthful cute pitch)
+    #    - English          -> en-IN-NeerjaExpressiveNeural (consistent soft Indian female accent!)
     try:
         import asyncio
         import edge_tts  # type: ignore
 
-        voice = "hi-IN-SwaraNeural" if is_hindi_text(cleaned) else "en-US-AvaNeural"
+        voice = "hi-IN-SwaraNeural" if lang_mode == "hindi" else "en-IN-NeerjaExpressiveNeural"
 
         async def _save():
-            comm = edge_tts.Communicate(cleaned, voice, pitch=vs["edge_pitch"], rate=vs["edge_rate"])
+            comm = edge_tts.Communicate(spoken_text, voice, pitch=vs["edge_pitch"], rate=vs["edge_rate"])
             await comm.save(mp3_path)
 
         asyncio.run(_save())
@@ -952,13 +965,13 @@ def synthesize_tts_file(text: str, emotion: str = "casual") -> Optional[tuple[st
     except Exception as e:
         print(f"[Sumi TTS] edge-tts failed: {e}")
 
-    # 3. macOS built-in voices (Lekha for Hindi/Hinglish, Samantha for English — rate tuned by emotion!)
+    # 3. macOS built-in fallback (Lekha for Hindi/Hinglish, Veena/Rishi/Samantha for English)
     if platform.system() == "Darwin":
         aiff_path = os.path.join(TTS_CACHE_DIR, f"{digest}.aiff")
-        voice = "Lekha" if is_hindi_text(cleaned) else "Samantha"
+        voice = "Lekha" if lang_mode == "hindi" else "Samantha"
         try:
             subprocess.run(
-                ["say", "-v", voice, "-r", str(vs["say_rate"]), "-o", aiff_path, cleaned],
+                ["say", "-v", voice, "-r", str(vs["say_rate"]), "-o", aiff_path, spoken_text],
                 capture_output=True,
                 timeout=15,
                 check=True,
@@ -980,7 +993,7 @@ def synthesize_tts_file(text: str, emotion: str = "casual") -> Optional[tuple[st
             except OSError:
                 pass
         except Exception as e:
-            print(f"[MITO TTS] macOS say fallback failed: {e}")
+            print(f"[SUMI TTS] macOS say fallback failed: {e}")
             try:
                 if os.path.exists(aiff_path):
                     os.remove(aiff_path)

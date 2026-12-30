@@ -22,9 +22,9 @@ def get_assistant_voice():
     env_vars = dotenv_values(".env")
     return env_vars.get("AssistantVoice") or env_vars.get("Voice") or "maple"
 
-# HD Neural Voice configuration for human-like emotional expressiveness & Maple voice quality
-NEURAL_VOICE_HINDI = "hi-IN-SwaraNeural"    # Warm, conversational, human female voice
-NEURAL_VOICE_ENGLISH = "en-US-AvaNeural"    # High-fluency warm female voice matching ChatGPT Maple timbre
+# HD Neural Voice configuration — cute young Indian female voice pair
+NEURAL_VOICE_HINDI = "hi-IN-SwaraNeural"              # Native fluent Hindi female voice
+NEURAL_VOICE_ENGLISH = "en-IN-NeerjaExpressiveNeural" # Expressive soft Indian-English female voice
 
 def _notify_bridge(text: str):
     try:
@@ -97,11 +97,13 @@ async def generate_neural_expressive_audio(text: str) -> str:
         except Exception:
             pass
 
-    # Pick HD Neural Voice identity
-    voice = NEURAL_VOICE_HINDI if is_hindi_text(text) else NEURAL_VOICE_ENGLISH
-    
-    # Generate speech with dynamic pitch & rate for human emotional warmth
-    communicate = edge_tts.Communicate(text, voice, pitch="+2Hz", rate="+0%")
+    from BACKEND.pronunciation_engine import prepare_text_for_speech
+
+    spoken_text, lang_mode = prepare_text_for_speech(text)
+    voice = NEURAL_VOICE_HINDI if lang_mode == "hindi" else NEURAL_VOICE_ENGLISH
+
+    # Generate speech with cute youthful pitch & natural loving cadence
+    communicate = edge_tts.Communicate(spoken_text, voice, pitch="+12Hz", rate="+2%")
     await communicate.save(file_path)
     return file_path
 
