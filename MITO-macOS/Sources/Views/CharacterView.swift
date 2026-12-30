@@ -9,7 +9,7 @@ final class SumiSpriteLoader {
     private init() {
         for name in [
             "front", "side", "back", "wave", "wave_body", "wave_arm",
-            "laugh", "listen", "speak", "think", "walk_stride", "sleep", "sleep_bed"
+            "laugh", "listen", "speak", "think", "walk_stride", "sleep", "sleep_bed", "sit_chair"
         ] {
             _ = image(named: name)
         }
@@ -92,10 +92,22 @@ struct CharacterView: View {
                 .blur(radius: 5)
                 .offset(y: -3)
 
-            // 1. Cozy Chair rising under Sumi whenever she sits to relax
-            if stateStore.chairProgress > 0.02 {
-                CozyChairProp(progress: stateStore.chairProgress)
-                    .offset(y: -8)
+            // 1. Real 3D Cozy Armchair Sitting Sprite (rising smoothly beneath Sumi when relaxing!)
+            if stateStore.chairProgress > 0.02, stateStore.bedProgress < 0.85,
+               let sitImg = SumiSpriteLoader.shared.image(named: "sit_chair") {
+                Image(nsImage: sitImg)
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 196, height: 248)
+                    .scaleEffect(
+                        x: (stateStore.facingLeft ? -1.0 : 1.0) * (0.88 + 0.12 * stateStore.chairProgress) * stateStore.scaleX,
+                        y: (0.76 + 0.24 * stateStore.chairProgress) * stateStore.scaleY,
+                        anchor: .bottom
+                    )
+                    .offset(y: -CGFloat(stateStore.bobOffset * 0.35))
+                    .opacity(min(1.0, stateStore.chairProgress) * max(0.0, 1.0 - stateStore.bedProgress * 1.4))
+                    .shadow(color: Color.black.opacity(0.28), radius: 6, x: 0, y: 4)
             }
 
             // 2. Cozy Bed Sleep Animation (inspired by user's chibii.tofu reference!)
@@ -138,10 +150,9 @@ struct CharacterView: View {
                 .padding(.bottom, 6)
             }
 
-            // 3. Standing / Walking / Sitting / Listening / Speaking / ARM-ONLY Waving Sumi
-            if stateStore.bedProgress < 0.85 {
-                let standOpacity = max(0.0, 1.0 - stateStore.bedProgress * 1.4)
-                let sitLift = stateStore.chairProgress * 14.0
+            // 3. Standing / Walking / Listening / Speaking / ARM-ONLY Waving Sumi
+            if stateStore.bedProgress < 0.85 && stateStore.chairProgress < 0.5 {
+                let standOpacity = max(0.0, 1.0 - stateStore.bedProgress * 1.4) * max(0.0, 1.0 - stateStore.chairProgress * 2.0)
 
                 Group {
                     if stateStore.isWavingArm,
@@ -177,7 +188,7 @@ struct CharacterView: View {
                                 anchor: .bottom
                             )
                             .rotationEffect(.degrees(stateStore.tiltDegrees), anchor: .bottom)
-                            .offset(y: -CGFloat(stateStore.bobOffset + sitLift))
+                            .offset(y: -CGFloat(stateStore.bobOffset))
                             .shadow(color: Color.black.opacity(0.24), radius: 5, x: 0, y: 3)
                     }
                 }

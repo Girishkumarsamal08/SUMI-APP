@@ -74,34 +74,28 @@ export function SumiCharacter({
         className="pointer-events-none absolute bottom-2 h-5 rounded-full bg-black blur-md"
       />
 
-      {/* Cozy pastel-pink & cream chair rising under SUMI when sitting */}
-      <AnimatePresence>
-        {isChair && (
-          <motion.div
-            key="chair"
-            initial={{ scaleY: 0, opacity: 0, y: 18 }}
-            animate={{ scaleY: 1, opacity: 1, y: 0 }}
-            exit={{ scaleY: 0, opacity: 0, y: 18 }}
-            transition={{ type: "spring", stiffness: 260, damping: 22 }}
-            style={{ transformOrigin: "bottom center" }}
-            className="pointer-events-none absolute bottom-3 z-0 flex flex-col items-center"
-          >
-            {/* Backrest */}
-            <div className="h-[118px] w-[148px] rounded-[34px] border-2 border-white/50 bg-gradient-to-b from-[#ffe0ea] via-[#f6bfd2] to-[#e49cb5] shadow-[0_14px_30px_rgba(0,0,0,0.35)]" />
-            {/* Seat */}
-            <div className="-mt-7 h-[32px] w-[158px] rounded-[18px] border border-white/60 bg-gradient-to-b from-[#fff0f5] to-[#ebb0c5] shadow-[0_8px_18px_rgba(0,0,0,0.35)]" />
-            {/* Wooden legs */}
-            <div className="flex w-[112px] justify-between px-2">
-              <div className="h-[58px] w-[12px] rounded-b-md bg-gradient-to-r from-[#dfb993] to-[#b88f69]" />
-              <div className="h-[58px] w-[12px] rounded-b-md bg-gradient-to-r from-[#dfb993] to-[#b88f69]" />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Character layers */}
       <AnimatePresence mode="wait">
-        {isBed ? (
+        {isChair ? (
+          <motion.div
+            key="sit-chair"
+            initial={{ opacity: 0, y: 24, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 18, scale: 0.94 }}
+            transition={{ type: "spring", stiffness: 240, damping: 22 }}
+            className="relative z-10 flex h-full w-full items-end justify-center"
+          >
+            <motion.img
+              src="/sumi/sit_chair.png"
+              alt="SUMI relaxing seated in her cozy pastel pink armchair"
+              draggable={false}
+              animate={{ scaleY: [1, 1.014, 1] }}
+              transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
+              style={{ transformOrigin: "bottom center" }}
+              className="pointer-events-none h-[96%] w-auto max-w-full object-contain object-bottom drop-shadow-[0_24px_40px_rgba(0,0,0,0.58)]"
+            />
+          </motion.div>
+        ) : isBed ? (
           <motion.div
             key="sleep-bed"
             initial={{ opacity: 0, y: 40, scale: 0.92 }}

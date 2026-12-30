@@ -116,7 +116,7 @@ public final class SumiMotionController {
         isWalkingToTarget = false
         store.isWavingArm = false
         store.currentState = .sitting
-        store.activeSprite = "front"
+        store.activeSprite = "sit_chair"
         store.facingLeft = false
         store.statusMessage = message
         store.showBubble = true

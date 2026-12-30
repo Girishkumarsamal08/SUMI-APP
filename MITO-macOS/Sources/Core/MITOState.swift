@@ -85,7 +85,7 @@ public class MITOStateStore: ObservableObject {
                 self.activeSprite = "laugh"
                 self.facingLeft = false
             case .sitting:
-                self.activeSprite = "front"
+                self.activeSprite = "sit_chair"
                 self.facingLeft = false
             case .listening:
                 self.activeSprite = "listen"

@@ -90,7 +90,10 @@ def delete_fact(fact_id: str) -> bool:
     changed = False
     for key in ("long_term", "routines_and_projects"):
         before = len(data.get(key, []))
-        data[key] = [it for it in data.get(key, []) if str(it.get("id")) != str(fact_id)]
+        data[key] = [
+            it for it in data.get(key, [])
+            if not (isinstance(it, dict) and str(it.get("id")) == str(fact_id))
+        ]
         if len(data[key]) != before:
             changed = True
     if changed:
@@ -111,12 +114,18 @@ def format_memory_for_prompt() -> str:
     """Compact summary of persistent personal memory injected into SUMI's system prompt."""
     data = load_structured_memory()
     lines: list[str] = []
+    def _item_text(it: Any) -> str:
+        if isinstance(it, dict):
+            return str(it.get("text") or "").strip()
+        return str(it).strip()
     if data.get("long_term"):
-        facts = "; ".join(it["text"] for it in data["long_term"][-8:])
-        lines.append(f"Things you remember about your master: {facts}")
+        facts = "; ".join(t for t in (_item_text(it) for it in data["long_term"][-8:]) if t)
+        if facts:
+            lines.append(f"Things you remember about your master: {facts}")
     if data.get("routines_and_projects"):
-        projs = "; ".join(it["text"] for it in data["routines_and_projects"][-6:])
-        lines.append(f"Ongoing projects/routines: {projs}")
+        projs = "; ".join(t for t in (_item_text(it) for it in data["routines_and_projects"][-6:]) if t)
+        if projs:
+            lines.append(f"Ongoing projects/routines: {projs}")
     if data.get("preferences"):
         prefs = "; ".join(f"{k}={v}" for k, v in list(data["preferences"].items())[:8])
         lines.append(f"Preferences: {prefs}")
