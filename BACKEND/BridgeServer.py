@@ -497,6 +497,62 @@ def create_flask_app() -> Flask:
         item = remember_fact(str(data.get("text") or ""), category=str(data.get("category") or "long_term"))
         return jsonify({"ok": bool(item), "item": item, "memory": load_structured_memory()})
 
+    @app.route("/api/knowledge", methods=["GET", "POST", "DELETE"])
+    def api_knowledge():
+        from BACKEND.personal_knowledge import personal_knowledge
+        if request.method == "GET":
+            q = (request.args.get("q") or "").strip()
+            return jsonify({
+                "ok": True,
+                "facts": personal_knowledge.retrieve_relevant(q) if q else personal_knowledge.all_facts(),
+                "report": personal_knowledge.get_report(),
+            })
+        data = request.get_json(silent=True) or {}
+        if request.method == "DELETE":
+            return jsonify(personal_knowledge.delete_fact(str(data.get("id") or data.get("query") or "")))
+        return jsonify(personal_knowledge.add_fact(
+            str(data.get("fact") or data.get("text") or ""),
+            category=data.get("category"),
+            source=str(data.get("source") or "api"),
+        ))
+
+    @app.route("/api/knowledge/ingest", methods=["POST"])
+    def api_knowledge_ingest():
+        from BACKEND.personal_knowledge import personal_knowledge
+        data = request.get_json(silent=True) or {}
+        path = str(data.get("path") or "").strip()
+        if not path:
+            return jsonify({"ok": False, "error": "Missing 'path' to TXT file"}), 400
+        return jsonify(personal_knowledge.ingest_txt_file(path, force_reimport=bool(data.get("force", False))))
+
+    @app.route("/api/automation/tools", methods=["GET"])
+    def api_automation_tools():
+        from BACKEND.tool_registry import tool_registry
+        tools = [
+            {"name": s.name, "description": s.description, "required_params": list(s.required_params), "safety_tier": s.safety_tier}
+            for s in tool_registry.tools.values()
+        ]
+        return jsonify({"ok": True, "tools": tools})
+
+    @app.route("/api/automation/audit", methods=["GET"])
+    def api_automation_audit():
+        from BACKEND.action_audit import audit_logger
+        limit = int(request.args.get("limit") or 25)
+        kind = (request.args.get("kind") or "execution_history.jsonl").strip()
+        if kind not in {"execution_history.jsonl", "failed_actions.jsonl", "pending_actions.jsonl"}:
+            kind = "execution_history.jsonl"
+        return jsonify({"ok": True, "records": audit_logger.recent(limit=limit, filename=kind)})
+
+    @app.route("/api/automation/confirm", methods=["POST"])
+    def api_automation_confirm():
+        from BACKEND.tool_registry import tool_registry
+        data = request.get_json(silent=True) or {}
+        token = str(data.get("token") or "").strip()
+        if not token:
+            return jsonify({"ok": False, "error": "Missing confirmation token"}), 400
+        res = tool_registry.confirm(token)
+        return jsonify({"ok": res.verified, "action_result": res.to_dict()})
+
     @app.route("/api/proactive", methods=["GET"])
     def api_proactive():
         from BACKEND.task_manager import get_proactive_nudge, is_quiet_hours

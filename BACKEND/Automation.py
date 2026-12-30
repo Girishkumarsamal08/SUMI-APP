@@ -332,17 +332,23 @@ async def TranslateAndExecute(commands: list[str]):
         else:
             print(f"No Function Found for {command}")
 
-    results = await asyncio.gather(*funcs)
+    if not funcs:
+        return
+
+    results = await asyncio.gather(*funcs, return_exceptions=True)
 
     for result in results:
-        if isinstance(result, str):
-            yield result
-
+        if isinstance(result, Exception):
+            yield False
         else:
             yield result
 
-async def Automation(commands: list[str]):
 
+async def Automation(commands: list[str]) -> bool:
+    """Execute commands and return True ONLY if every command actually succeeded."""
+    outcomes: list[bool] = []
     async for result in TranslateAndExecute(commands):
-        pass
-    return True
+        outcomes.append(bool(result))
+    if not outcomes:
+        return False
+    return all(outcomes)

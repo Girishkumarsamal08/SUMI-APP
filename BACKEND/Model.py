@@ -16,7 +16,7 @@ co: Any = ClientV2(api_key=CO_API_KEY) if CO_API_KEY else None
 
 funcs = [  
     "exit" , "general",   "realtime" ,  "open",  "close", "play", 
-    "generate image",  "system",   "content" ,  " google search",  
+    "generate image",  "system",   "content" ,  "google search",  
     "youtube search",  "reminder"
 ]
 

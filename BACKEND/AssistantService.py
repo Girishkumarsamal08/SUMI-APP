@@ -27,10 +27,12 @@ from BACKEND.departure_handler import handle_departure
 from BACKEND.emotional_context import detect_emotion
 from BACKEND.location_intelligence import remember_place
 from BACKEND.Memory import format_person_details_for_prompt
+from BACKEND.personal_knowledge import personal_knowledge
 from BACKEND.personal_memory import format_memory_for_prompt, remember_fact
 from BACKEND.personality_engine import MASTER_FULL_NAME, PersonalityMode, get_voice_style, personality_engine
 from BACKEND.StateManager import state_manager
 from BACKEND.task_manager import add_shopping_item, extract_time_hint, load_shopping_list
+from BACKEND.tool_registry import tool_registry
 
 load_dotenv()
 
@@ -254,6 +256,7 @@ def _build_system_prompt(
     mood = str(memory.get("mood", "happy"))
     person_info = format_person_details_for_prompt()
     structured_mem = format_memory_for_prompt()
+    relevant_pk = personal_knowledge.format_relevant_context(user_text, max_items=6)
     screen_ctx = ""
     try:
         from BACKEND.ScreenAwareness import get_frontmost_context
@@ -270,7 +273,11 @@ def _build_system_prompt(
     short_ctx = conversation_manager.recent_context_block(limit=6)
     short_block = f"\nRECENT CONVERSATION CONTEXT:\n{short_ctx}\n" if short_ctx else ""
 
-    extra = "\n".join(p for p in [screen_ctx.strip(), structured_mem, person_info.strip(), rem_summary.strip(), short_block.strip()] if p)
+    truth_rule = (
+        "CRITICAL TRUTHFULNESS RULE: Never claim you opened an app, created/renamed/deleted a file or folder, "
+        "sent a message/email, or completed a system task unless a backend tool actually executed and verified it."
+    )
+    extra = "\n".join(p for p in [truth_rule, relevant_pk, screen_ctx.strip(), structured_mem, person_info.strip(), rem_summary.strip(), short_block.strip()] if p)
     return personality_engine.build_system_prompt(
         mood=mood,
         mode=mode,
@@ -294,14 +301,49 @@ def _handle_quick_tools(query: str, memory: dict[str, Any]) -> Optional[tuple[st
             save_memory(memory)
             return (f"Okay! Ab se main aapko {nick} bulaungi.", "happy", None)
 
-    # Remember a fact explicitly
-    rem_fact_match = re.match(r"^(?:remember that|keep in mind that|remember my)\s+(.+)$", q, flags=re.IGNORECASE)
+    # Remember a fact explicitly (synced to both structured personal_memory & PersonalKnowledge)
+    rem_fact_match = re.match(r"^(?:remember (?:this|that)|keep in mind that|remember my)\s+(.+)$", q, flags=re.IGNORECASE)
     if rem_fact_match and "face" not in ql:
         fact = rem_fact_match.group(1).strip().strip(".")
         if fact:
-            cat = "project" if any(w in ql for w in ("project", "working on", "building", "routine")) else "long_term"
-            remember_fact(fact, category=cat)
-            return (f"Got it, {personality_engine.next_pet_name()}! I'll remember that: {fact}.", "happy", None)
+            cat = "projects" if any(w in ql for w in ("project", "working on", "building", "routine")) else None
+            remember_fact(fact, category="project" if cat == "projects" else "long_term")
+            pk_res = personal_knowledge.add_fact(fact, category=cat, source="conversation", confirmed=True)
+            pet = personality_engine.next_pet_name()
+            if pk_res.get("status") == "duplicate":
+                return (f"I already remembered that one, {pet} — no duplicate saved!", "happy", None)
+            if pk_res.get("status") == "conflict":
+                return (f"I saved that for review, {pet}, because it looked different from what I remembered earlier. Want me to update the old one?", "thinking", None)
+            return (f"Got it, {pet}! I've saved and verified that in my memory: {fact}.", "happy", None)
+
+    # Personal Knowledge query / update / forget commands
+    if re.search(r"\b(what do you know about me|do you remember me|tell me about myself|what have i told you)\b", ql):
+        summary = personal_knowledge.summarize_known()
+        pet = personality_engine.next_pet_name()
+        return (f"Here's what I keep close, {pet}: {summary}", "speaking", None)
+
+    if re.search(r"\b(do you remember my project|what(?:'s| is) my project|my projects)\b", ql):
+        summary = personal_knowledge.summarize_known("project")
+        pet = personality_engine.next_pet_name()
+        return (f"Of course, {pet}! {summary}", "speaking", None)
+
+    forget_match = re.match(r"^(?:forget|delete memory|remove from memory)(?:\s+(?:this|that|about))?\s+(.+)$", q, flags=re.IGNORECASE)
+    if forget_match:
+        target = forget_match.group(1).strip().strip(".!")
+        dres = personal_knowledge.delete_fact(target)
+        pet = personality_engine.next_pet_name()
+        if dres.get("ok"):
+            return (f"Done, {pet} — I removed {dres['deleted']} matching item(s) from my memory.", "happy", None)
+        return (f"I looked, {pet}, but didn't find anything saved matching '{target}'.", "thinking", None)
+
+    upd_match = re.match(r"^update my information[:\s]+(.+?)\s+to\s+(.+)$", q, flags=re.IGNORECASE)
+    if upd_match:
+        old_q, new_v = upd_match.group(1).strip(), upd_match.group(2).strip().strip(".")
+        ures = personal_knowledge.update_fact(old_q, new_v)
+        pet = personality_engine.next_pet_name()
+        if ures.get("ok"):
+            return (f"Updated and saved, {pet}! Now I'll remember: {new_v}.", "happy", None)
+        return (f"I couldn't find an existing entry for '{old_q}', {pet}. Say 'remember that ...' if you'd like me to add it fresh.", "thinking", None)
 
     # Shopping / grocery list
     shop_add = re.match(r"^(?:add\s+(.+?)\s+to\s+(?:my\s+|the\s+|our\s+)?(?:shopping|grocery)\s+list|buy\s+(.+))$", q, flags=re.IGNORECASE)
@@ -318,15 +360,20 @@ def _handle_quick_tools(query: str, memory: dict[str, Any]) -> Optional[tuple[st
         names = ", ".join(i["text"] for i in items[:6])
         return (f"On our shopping list right now: {names}.", "idle", None)
 
-    # Add reminder (multi-turn time prompt if no time provided!)
+    # Add reminder via verified tool registry (persists & re-reads JSON to prove it saved!)
     rem_match = re.match(r"^(?:remind me to|add reminder|reminder[:\s]+)(.+)$", q, flags=re.IGNORECASE)
     if rem_match:
         raw_task = rem_match.group(1).strip().strip(".")
         due = extract_time_hint(raw_task)
         if due:
             clean_task = re.sub(rf"\b(?:at|by|on|for)?\s*{re.escape(due)}\b", "", raw_task, flags=re.IGNORECASE).strip(" ,.-")
-            add_reminder(clean_task or raw_task, due=due)
-            return (f"Done! I've saved your reminder for {due}: {clean_task or raw_task}.", "happy", None)
+            ar = tool_registry.execute("create_reminder", {"text": clean_task or raw_task, "due": due}, user_request=q, intent="create_reminder")
+            pet = personality_engine.next_pet_name()
+            if ar.verified and ar.duplicate:
+                return (f"That reminder is already saved for {due}, {pet}: {clean_task or raw_task}.", "happy", {"action_result": ar.to_dict()})
+            if ar.verified:
+                return (f"Done, {pet}! I've saved and verified your reminder for {due}: {clean_task or raw_task}.", "happy", {"action_result": ar.to_dict()})
+            return (f"Sorry, {pet}. I tried saving that reminder, but couldn't verify it was stored.", "sad", {"action_result": ar.to_dict()})
         if raw_task:
             conversation_manager.set_pending_flow("awaiting_reminder_time", {"task": raw_task}, ttl_sec=120.0)
             return (f"Sure, {personality_engine.next_pet_name()}! What time should I remind you to {raw_task}?", "speaking", {"expects_follow_up": True})
@@ -402,14 +449,18 @@ def _handle_quick_tools(query: str, memory: dict[str, Any]) -> Optional[tuple[st
     if any(p in ql for p in ["sit down", "take a seat", "have a seat", "sit on chair", "bring chair", "baith jao", "baitho"]):
         return ("Okay! Main apni chair le aayi, ab aaram se baith rahi hu.", "sitting", None)
 
-    # Live screen awareness & vision
+    # Live screen awareness & vision (never hijack file/folder/app commands mentioning "my desktop"!)
+    is_file_or_app_cmd = bool(re.search(
+        r"\b(create|make|new|rename|delete|remove|move|find|locate|search files|send\s+(?:a\s+)?(?:whatsapp|email|mail|message)|open|launch|close|quit|switch to|play|mute|unmute|volume)\b",
+        ql,
+    ))
     screen_triggers = [
         "what am i doing", "what i am doing", "what's on my screen", "what is on my screen",
         "see my screen", "look at my screen", "check my screen", "read my screen",
         "analyze my screen", "screen", "where is", "which app", "which window",
         "this error", "what is open", "what's open", "my desktop",
     ]
-    if any(p in ql for p in screen_triggers):
+    if not is_file_or_app_cmd and any(p in ql for p in screen_triggers):
         from BACKEND.ScreenAwareness import analyze_live_screen
         owner_name = str(memory.get("nickname") or _get_env("Username", "Master"))
         state_manager.set_state("thinking", label="Looking at your screen...")
@@ -428,36 +479,128 @@ def _handle_quick_tools(query: str, memory: dict[str, Any]) -> Optional[tuple[st
         save_memory(memory)
         return ("Aww, thank you so much! Main hamesha aapke liye yahin hu.", "happy", None)
 
-    # Battery / status check on Mac host
-    if any(p in ql for p in ["mac battery", "laptop battery", "computer status"]):
-        if platform.system() == "Darwin":
-            try:
-                out = subprocess.check_output(["pmset", "-g", "batt"], text=True, timeout=3)
-                m = re.search(r"(\d+%)", out)
-                if m:
-                    return (f"Aapke Mac ki battery abhi {m.group(1)} hai.", "idle", None)
-            except Exception:
-                pass
+    # Battery / status check on Mac host (verified read-only tool)
+    if any(p in ql for p in ["mac battery", "laptop battery", "battery status", "battery level", "computer status"]):
+        ar = tool_registry.execute("battery_status", {}, user_request=q, intent="battery_status")
+        if ar.verified:
+            return (f"Aapke Mac ki battery abhi {ar.result.get('battery')} hai.", "idle", {"action_result": ar.to_dict()})
+        return ("Sorry, main battery status read nahi kar payi.", "sad", {"action_result": ar.to_dict()})
 
-    # Natural Mac automation (English & Hinglish): open/close apps, volume, YouTube, Google search
+    # File & Folder Management (verified filesystem execution + honest duplicate/failure reporting)
+    mk_folder = re.search(
+        r"(?:create|make|new)\s+(?:a\s+)?folder\s+(?:called|named)?\s*['\"]?([A-Za-z0-9 _.-]{1,60}?)['\"]?(?:\s+(?:on|in)\s+(?:my\s+|the\s+)?(desktop|documents|downloads))?[.!?]*$",
+        q, flags=re.IGNORECASE,
+    )
+    if mk_folder:
+        fname = mk_folder.group(1).strip()
+        loc = (mk_folder.group(2) or "desktop").lower()
+        ar = tool_registry.execute("create_folder", {"path": fname, "location": loc}, user_request=q, intent="create_folder")
+        pet = personality_engine.next_pet_name()
+        if ar.verified and ar.duplicate:
+            return (f"That folder '{fname}' was already on your {loc}, {pet}, so I didn't create a duplicate.", "happy", {"action_result": ar.to_dict()})
+        if ar.verified:
+            return (f"Done, {pet}! Your '{fname}' folder is now created on your {loc} and verified.", "happy", {"action_result": ar.to_dict()})
+        return (f"Sorry, {pet}. I couldn't create '{fname}' ({ar.error or 'failed'}).", "sad", {"action_result": ar.to_dict()})
+
+    mk_file = re.search(
+        r"(?:create|make|write)\s+(?:a\s+)?(?:text\s+)?file\s+(?:called|named)?\s*['\"]?([A-Za-z0-9 _.-]{1,60}?)['\"]?(?:\s+(?:on|in)\s+(?:my\s+|the\s+)?(desktop|documents|downloads))?\s+(?:with|containing|saying)\s+(.+)$",
+        q, flags=re.IGNORECASE,
+    )
+    if mk_file:
+        fname = mk_file.group(1).strip()
+        loc = (mk_file.group(2) or "desktop").lower()
+        content = mk_file.group(3).strip()
+        ar = tool_registry.execute("create_file", {"path": fname, "location": loc, "content": content}, user_request=q, intent="create_file")
+        pet = personality_engine.next_pet_name()
+        if ar.verified and ar.duplicate:
+            return (f"'{fname}' already exists on your {loc}, {pet}, so I didn't overwrite it.", "happy", {"action_result": ar.to_dict()})
+        if ar.verified:
+            return (f"Done, {pet}! I created '{fname}' on your {loc} and verified its contents.", "happy", {"action_result": ar.to_dict()})
+        return (f"Sorry, {pet}. I couldn't create '{fname}' ({ar.error or 'failed'}).", "sad", {"action_result": ar.to_dict()})
+
+    ren_match = re.search(
+        r"rename\s+(?:the\s+|my\s+)?(?:file\s+|folder\s+)?['\"]?([A-Za-z0-9 _./-]+?)['\"]?\s+to\s+['\"]?([A-Za-z0-9 _.-]+?)['\"]?(?:\s+(?:on|in)\s+(?:my\s+|the\s+)?(desktop|documents|downloads))?[.!?]*$",
+        q, flags=re.IGNORECASE,
+    )
+    if ren_match:
+        src_name, new_name, loc = ren_match.group(1).strip(), ren_match.group(2).strip(), (ren_match.group(3) or "desktop").lower()
+        ar = tool_registry.execute("rename_file", {"src": src_name, "new_name": new_name, "location": loc}, user_request=q, intent="rename_file")
+        pet = personality_engine.next_pet_name()
+        if ar.verified:
+            return (f"Done, {pet}! Renamed '{src_name}' to '{new_name}' and verified it.", "happy", {"action_result": ar.to_dict()})
+        return (f"Sorry, {pet}. I couldn't rename '{src_name}': {ar.message}", "sad", {"action_result": ar.to_dict()})
+
+    find_file = re.search(r"(?:search files for|find (?:the )?file|locate file)\s+(.+?)[.!?]*$", q, flags=re.IGNORECASE)
+    if find_file:
+        fq = find_file.group(1).strip()
+        ar = tool_registry.execute("search_files", {"query": fq}, user_request=q, intent="search_files")
+        matches = ar.result.get("matches", [])
+        pet = personality_engine.next_pet_name()
+        if ar.verified and matches:
+            names = ", ".join(os.path.basename(p) for p in matches[:5])
+            return (f"I found {len(matches)} matching file(s), {pet}: {names}.", "speaking", {"action_result": ar.to_dict()})
+        return (f"I checked your allowed folders, {pet}, and didn't find any file matching '{fq}'.", "thinking", {"action_result": ar.to_dict()})
+
+    del_match = re.search(
+        r"(?:delete|remove)\s+(?:the\s+|my\s+)?(?:file|folder)\s+['\"]?([A-Za-z0-9 _./-]+?)['\"]?(?:\s+(?:on|in)\s+(?:my\s+|the\s+)?(desktop|documents|downloads))?[.!?]*$",
+        q, flags=re.IGNORECASE,
+    )
+    if del_match:
+        tgt, loc = del_match.group(1).strip(), (del_match.group(2) or "desktop").lower()
+        ar = tool_registry.execute("delete_file", {"path": tgt, "location": loc}, user_request=q, intent="delete_file", confirmed=False)
+        pet = personality_engine.next_pet_name()
+        return (f"Wait, {pet} — deleting '{tgt}' is destructive. Confirm first if you really want me to remove it (token: {ar.confirmation_token}).", "thinking", {"action_result": ar.to_dict()})
+
+    # Unsupported external message sending (WhatsApp message / email) — NEVER pretend it was sent!
+    msg_match = re.search(
+        r"(?:send\s+(?:a\s+|an\s+)?(?:whatsapp|email|mail|text|msg|message)(?:\s+message)?\s+(?:to|for)\s+|"
+        r"(?:message|msg|text|email)\s+.+\s+on\s+whatsapp|"
+        r"whatsapp\s+(?:message|msg|kar(?:o| do)?)\s+)",
+        ql,
+    )
+    if msg_match:
+        channel = "email" if ("email" in ql or "mail" in ql) else "whatsapp"
+        ar = tool_registry.execute("send_external_message", {"channel": channel, "recipient": "user_target", "message": q}, user_request=q, intent="send_external_message", confirmed=True)
+        pet = personality_engine.next_pet_name()
+        return (f"Sorry, {pet}. {ar.message}", "thinking", {"action_result": ar.to_dict()})
+
+    # Natural verified Mac automation (English & Hinglish): open/close/switch/list apps, volume, YouTube, Google search
     if platform.system() == "Darwin":
-        from BACKEND.Automation import CloseApp, GoogleSearch, OpenApp, PlayYoutube, System, YouTubeSearch, resolve_app_name
+        from BACKEND.Automation import GoogleSearch, PlayYoutube, YouTubeSearch
 
-        # 1. Volume / mute controls
+        # Running apps & switch app
+        if re.search(r"\b(running apps|what apps are open|list open apps|which apps are running)\b", ql):
+            ar = tool_registry.execute("list_running_apps", {}, user_request=q, intent="list_running_apps")
+            if ar.verified:
+                return (ar.message, "speaking", {"action_result": ar.to_dict()})
+            return ("Sorry, main running apps ki list check nahi kar payi.", "sad", {"action_result": ar.to_dict()})
+
+        sw_match = re.search(r"(?:switch to|bring up|focus)\s+(?:the\s+|app\s+)?([a-zA-Z0-9 .+-]{2,32})[.!?]*$", q, flags=re.IGNORECASE)
+        if sw_match:
+            ar = tool_registry.execute("switch_app", {"app": sw_match.group(1).strip()}, user_request=q, intent="switch_app")
+            pet = personality_engine.next_pet_name()
+            if ar.verified:
+                return (f"Switched to {ar.result.get('app')}, {pet}!", "happy", {"action_result": ar.to_dict()})
+            return (f"Sorry, {pet}, I couldn't switch to {sw_match.group(1).strip()}.", "sad", {"action_result": ar.to_dict()})
+
+        # 1. Verified volume / mute controls
+        vol_action = ""
         if re.search(r"\b(unmute|sound on|volume on)\b", ql):
-            ok = System("unmute")
-            return ("Sound unmute kar diya hai!" if ok else "Sorry, sound unmute nahi ho paya.", "happy" if ok else "sad", None)
-        if re.search(r"\b(mute|sound off|awaz band)\b", ql):
-            ok = System("mute")
-            return ("Okay, sound mute kar diya hai." if ok else "Sorry, mute nahi ho paya.", "happy" if ok else "sad", None)
-        if re.search(r"\b(volume up|increase volume|louder|awaz badhao|awaz tez)\b", ql):
-            ok = System("volume_up")
-            return ("Volume badha diya hai!" if ok else "Sorry, volume change nahi ho paya.", "happy" if ok else "sad", None)
-        if re.search(r"\b(volume down|decrease volume|lower volume|quieter|awaz kam)\b", ql):
-            ok = System("volume_down")
-            return ("Volume kam kar diya hai." if ok else "Sorry, volume change nahi ho paya.", "happy" if ok else "sad", None)
+            vol_action = "unmute"
+        elif re.search(r"\b(mute|sound off|awaz band)\b", ql):
+            vol_action = "mute"
+        elif re.search(r"\b(volume up|increase volume|louder|awaz badhao|awaz tez)\b", ql):
+            vol_action = "volume_up"
+        elif re.search(r"\b(volume down|decrease volume|lower volume|quieter|awaz kam)\b", ql):
+            vol_action = "volume_down"
+        if vol_action:
+            ar = tool_registry.execute("system_volume", {"action": vol_action}, user_request=q, intent="system_volume")
+            pet = personality_engine.next_pet_name()
+            if ar.verified:
+                return (f"Done, {pet}! {ar.message}", "happy", {"action_result": ar.to_dict()})
+            return (f"Sorry, {pet}, volume change verify nahi ho paya.", "sad", {"action_result": ar.to_dict()})
 
-        # 2. Natural app open patterns (English + Hinglish: "Can you open WhatsApp for me", "WhatsApp khol do", etc.)
+        # 2. Natural app open patterns (English + Hinglish) with OS-verified execution!
         open_target: Optional[str] = None
         open_patterns = [
             r"(?:can you |could you |please |pls |hey sumi[, ]+|sumi[, ]+)?(?:open|launch|start|run)\s+(?:up\s+)?(?:the\s+|my\s+|app\s+|on mac\s+)?([a-zA-Z0-9 .+-]{2,32}?)(?:\s+(?:app|application|for me|on mac|please|pls|right now|now|yaar|baby|honey))?[.!?]*$",
@@ -467,20 +610,21 @@ def _handle_quick_tools(query: str, memory: dict[str, Any]) -> Optional[tuple[st
             m = re.search(pat, q, flags=re.IGNORECASE)
             if m:
                 cand = m.group(1).strip(" .,!?")
-                # Ignore generic non-app conversational phrases ("open up to me", "open my heart")
                 if cand.lower() not in {"it", "up", "file", "my heart", "the door", "up to me", "your eyes", "mind"}:
                     open_target = cand
                     break
 
         if open_target:
-            resolved_name = resolve_app_name(open_target)
-            ok = OpenApp(open_target)
+            ar = tool_registry.execute("open_app", {"app": open_target}, user_request=q, intent="open_app")
             pet = personality_engine.next_pet_name()
-            if ok:
-                return (f"Done, {pet}! Maine {resolved_name} open kar diya hai.", "happy", None)
-            return (f"Sorry {pet}, mujhe {resolved_name} open karne mein problem aayi. Check kar lo ki app installed hai ya nahi.", "sad", None)
+            app_disp = ar.result.get("app") or open_target
+            if ar.status == "SUCCEEDED" and ar.verified:
+                return (f"Done, {pet}! Maine {app_disp} open kar diya hai aur woh ab chal raha hai.", "happy", {"action_result": ar.to_dict()})
+            if ar.status == "UNVERIFIED":
+                return (f"I've sent the request to open {app_disp} in your browser, {pet}, though I couldn't verify the page finished loading yet.", "speaking", {"action_result": ar.to_dict()})
+            return (f"Sorry, {pet}. I tried to open {app_disp}, but it didn't launch. Please check if it's installed.", "sad", {"action_result": ar.to_dict()})
 
-        # 3. Natural app close patterns (English + Hinglish)
+        # 3. Natural app close patterns (English + Hinglish) with OS-verified exit!
         close_target: Optional[str] = None
         close_patterns = [
             r"(?:can you |could you |please |pls |sumi[, ]+)?(?:close|quit|exit|shut)\s+(?:the\s+|my\s+|app\s+)?([a-zA-Z0-9 .+-]{2,32}?)(?:\s+(?:app|for me|on mac|please|pls|now))?[.!?]*$",
@@ -495,37 +639,40 @@ def _handle_quick_tools(query: str, memory: dict[str, Any]) -> Optional[tuple[st
                     break
 
         if close_target:
-            resolved_name = resolve_app_name(close_target)
-            ok = CloseApp(close_target)
+            ar = tool_registry.execute("close_app", {"app": close_target}, user_request=q, intent="close_app")
             pet = personality_engine.next_pet_name()
-            if ok:
-                return (f"Okay {pet}, maine {resolved_name} band kar diya hai.", "happy", None)
-            return (f"Hmm, {resolved_name} close nahi ho paya — shayad woh open nahi tha.", "thinking", None)
+            app_disp = ar.result.get("app") or close_target
+            if ar.verified:
+                return (f"Done, {pet}! Maine {app_disp} band kar diya hai.", "happy", {"action_result": ar.to_dict()})
+            if ar.status == "UNVERIFIED":
+                return (f"I asked {app_disp} to close, {pet}, though I couldn't verify it fully exited yet.", "thinking", {"action_result": ar.to_dict()})
+            return (f"Sorry, {pet}, {app_disp} close nahi ho paya — shayad woh open nahi tha.", "thinking", {"action_result": ar.to_dict()})
 
-        # 4. Play on YouTube
+        # 4. Play on YouTube (honestly reports browser request submitted)
         yt_play = re.search(r"(?:can you |please |sumi[, ]+)?play\s+(.+?)(?:\s+on\s+youtube)?[.!?]*$", q, flags=re.IGNORECASE)
         if yt_play and "game" not in ql:
             song = yt_play.group(1).strip()
             if song and len(song.split()) <= 10:
                 if PlayYoutube(song):
-                    return (f"Okay! YouTube par {song} chala rahi hu.", "happy", None)
-                YouTubeSearch(song)
-                return (f"Maine YouTube par {song} search kar diya hai!", "happy", None)
+                    return (f"I've sent the request to play {song} on YouTube, though I can't verify playback directly.", "speaking", None)
+                if YouTubeSearch(song):
+                    return (f"I opened a YouTube search request for {song}, though I can't verify the browser tab directly.", "speaking", None)
+                return (f"Sorry, I couldn't open YouTube for {song}.", "sad", None)
 
         # 5. Google / YouTube search
         g_search = re.search(r"(?:search\s+(?:google\s+)?for|google)\s+(.+?)[.!?]*$", q, flags=re.IGNORECASE)
         if g_search:
             topic = g_search.group(1).strip()
             if topic:
-                GoogleSearch(topic)
-                return (f"Maine Google par {topic} search kar diya hai.", "happy", None)
+                ar = tool_registry.execute("open_website", {"url": f"https://www.google.com/search?q={requests.utils.quote(topic)}"}, user_request=q, intent="google_search")
+                return (f"I sent the Google search request for {topic}, though I can't verify the page finished loading yet.", "speaking", {"action_result": ar.to_dict()})
 
         yt_search = re.search(r"(?:search\s+youtube\s+for|youtube\s+(?:par|pe)\s+search)\s+(.+?)[.!?]*$", q, flags=re.IGNORECASE)
         if yt_search:
             topic = yt_search.group(1).strip()
             if topic:
-                YouTubeSearch(topic)
-                return (f"Maine YouTube par {topic} search kar diya hai.", "happy", None)
+                ar = tool_registry.execute("open_website", {"url": f"https://www.youtube.com/results?search_query={requests.utils.quote(topic)}"}, user_request=q, intent="youtube_search")
+                return (f"I sent the YouTube search request for {topic}, though I can't verify the page finished loading yet.", "speaking", {"action_result": ar.to_dict()})
 
     return None
 
@@ -858,7 +1005,19 @@ def process_message(user_text: str, source: str = "iphone") -> dict:
             next_state = "sad"
             emotion_name = "sad"
         else:
-            reply = raw_reply
+            # Anti-hallucination guard: LLM may NEVER claim an action succeeded if no tool actually ran & verified!
+            fake_done_pat = re.compile(
+                r"\b(?:i(?:'ve| have)\s+(?:opened|closed|created|deleted|renamed|sent|moved|saved|completed|done)|"
+                r"maine\s+.{0,35}?(?:khol diya|band kar diya|bhej diya|bana diya|delete kar diya|rename kar diya|save kar diya)|"
+                r"(?:your\s+file|the\s+folder|the\s+message|the\s+email)\s+(?:has been|is now)\s+(?:created|sent|deleted|renamed|opened))\b",
+                re.IGNORECASE,
+            )
+            if fake_done_pat.search(raw_reply):
+                pet = personality_engine.next_pet_name()
+                reply = f"Sorry, {pet}, I didn't actually run a verified tool for that action yet, so I won't claim it's done. Ask me clearly to do a supported task and I'll execute and verify it!"
+                next_state = "thinking"
+            else:
+                reply = raw_reply
 
     conversation_sm.mark_responding()
     reply = personality_engine.polish_reply(reply, allow_name_reveal=allow_name_reveal)
